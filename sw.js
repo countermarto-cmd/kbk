@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kbk-kpm-v8';
+const CACHE_NAME = 'kbk-kpm-v10';
 const ASSETS = [
   './', './index.html', './app.js', './manifest.json',
   './logo.png', './logo-emblem.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',

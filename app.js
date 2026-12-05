@@ -1,4 +1,4 @@
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxEZTSUerKumklcZDsPvLeZC1tBGc1qzPVVoA88CpbAP_ucY8TL4nvnvcLBIBY5AVPItQ/exec';
+const GAS_API_URL = 'TAMPAL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI';
 
 const MONTHS_MY = [
   'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
@@ -139,14 +139,14 @@ async function fetchDashboardData() {
 
     state.data = json;
     state.year = json.year;
-    renderAll();
+    try { renderAll(); } catch (e) { console.error(e); }
     hideSplash();
 
     if (!state.profileStaffId && !state.profilePrompted && json.staff && json.staff.length > 0) {
       state.profilePrompted = true;
       openProfileModal();
     }
-    checkNewConfirmations();
+    try { checkNewConfirmations(); } catch (e) { console.error(e); }
   } catch (err) {
     console.error(err);
     document.getElementById('networkBanner').classList.remove('hidden');
@@ -210,7 +210,10 @@ function renderAll() {
     document.getElementById('kpiKeluar').textContent = `RM ${summary.totalKeluar.toFixed(2)}`;
   }
 
-  const pm = state.data.pematuhan;
+  const pm = state.data.pematuhan || { lunas: 0, jumlah: 0 };
+  setHidden('cardPematuhan', !state.data.pematuhan);
+  setHidden('sectionDashboard', !state.data.pematuhan);
+  setHidden('sectionPrestasi', !state.data.pematuhan);
   const pct = pm.jumlah ? Math.round((pm.lunas / pm.jumlah) * 100) : 0;
   document.getElementById('kpiPematuhan').textContent = `${pct}%`;
   document.getElementById('kpiPematuhanSub').textContent =
@@ -359,7 +362,7 @@ function renderMonthsAndPayment() {
     btn.innerHTML = `
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold">${MONTHS_MY[m - 1]}</span>
-        <span class="text-[11px] font-semibold">RM${target.kadar}</span>
+        
       </div>
       <p class="text-[10px] mt-1 font-medium">${isSelected ? 'Dipilih untuk bayar' : badgeText}</p>
     `;
@@ -381,7 +384,7 @@ function renderMonthsAndPayment() {
       const row = document.createElement('div');
       row.className = 'flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-amber-200';
       row.innerHTML = `
-        <span>${MONTHS_MY[r.bulan - 1]} ${r.tahun} — <strong>RM${r.jumlah}</strong></span>
+        <span>${MONTHS_MY[r.bulan - 1]}</span>
         <button type="button" class="text-rose-600 hover:underline font-semibold">Batal</button>
       `;
       row.querySelector('button').addEventListener('click', () => cancelPendingPayment(r.idTx, r.idStaf));
@@ -662,7 +665,7 @@ document.getElementById('btnVerifyPin').addEventListener('click', async () => {
     document.getElementById('pinModal').classList.add('hidden');
     document.getElementById('adminPanel').classList.remove('hidden');
     await fetchDashboardData();
-    setMobileView('lagi');
+    setMobileView('kewangan');
     document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
   } else {
     errEl.textContent = json.message || 'PIN tidak sah.';
@@ -824,6 +827,7 @@ function populateSettingsForm() {
   const c = state.data.settings;
   document.getElementById('setBakiPermulaan').value = c.bakiPermulaan == null ? '' : c.bakiPermulaan;
   document.getElementById('setPaparTertunggak').checked = !!c.paparTertunggak;
+  document.getElementById('setPaparRingkasan').checked = !!c.paparRingkasan;
   document.getElementById('setPaparBaki').checked = !!c.paparBaki;
   document.getElementById('setPaparAliran').checked = !!c.paparAliran;
   document.getElementById('setPaparPecahan').checked = !!c.paparPecahan;
@@ -949,6 +953,7 @@ document.getElementById('formAdminSettings').addEventListener('submit', async (e
       bakiPermulaan: document.getElementById('setBakiPermulaan').value,
       newPin: document.getElementById('setNewPin').value,
       paparTertunggak: document.getElementById('setPaparTertunggak').checked,
+      paparRingkasan: document.getElementById('setPaparRingkasan').checked,
       paparBaki: document.getElementById('setPaparBaki').checked,
       paparAliran: document.getElementById('setPaparAliran').checked,
       paparPecahan: document.getElementById('setPaparPecahan').checked,
@@ -1173,9 +1178,9 @@ function setMobileView(v) {
   document.body.dataset.mview = v;
   document.querySelectorAll('[data-mview-btn]').forEach(function (b) {
     const on = b.dataset.mviewBtn === v;
-    b.classList.toggle('text-[#0f2942]', on);
+    b.classList.toggle('text-teal-300', on);
     b.classList.toggle('font-bold', on);
-    b.classList.toggle('text-slate-500', !on);
+    b.classList.toggle('text-slate-400', !on);
   });
   window.scrollTo(0, 0);
 }
@@ -1183,10 +1188,18 @@ document.querySelectorAll('[data-mview-btn]').forEach(function (b) {
   b.addEventListener('click', function () { setMobileView(b.dataset.mviewBtn); });
 });
 
+let firstViewSet = false;
 function renderMobileNav() {
-  const show = !!(state.data && state.data.settings.paparTertunggak);
-  document.querySelector('[data-mview-btn="tertunggak"]').classList.toggle('hidden', !show);
-  if (!show && document.body.dataset.mview === 'tertunggak') setMobileView('ringkasan');
+  const isBend = !!(state.session && state.session.idStaf === BENDAHARI_ID);
+  const rk = isBend || !!state.data.settings.paparRingkasan;
+  const showT = !!state.data.settings.paparTertunggak;
+  document.querySelector('[data-mview-btn="ringkasan"]').classList.toggle('hidden', !rk);
+  document.querySelector('[data-mview-btn="tertunggak"]').classList.toggle('hidden', !showT);
+  document.querySelector('[data-mview-btn="kewangan"]').classList.toggle('hidden', !isBend);
+  if (!firstViewSet) { firstViewSet = true; setMobileView(rk ? 'ringkasan' : 'bayar'); }
+  const cur = document.body.dataset.mview;
+  if ((cur === 'tertunggak' && !showT) || (cur === 'ringkasan' && !rk) || (cur === 'kewangan' && !isBend)) setMobileView('bayar');
+  renderInstallBanner();
 }
 
 function renderAmaran() {
@@ -1214,7 +1227,7 @@ function renderHistory() {
   document.getElementById('historyList').innerHTML = rows.length ? rows.map(p => `
     <div class="flex items-center justify-between gap-3 py-2.5">
       <div class="min-w-0">
-        <p class="font-semibold text-slate-800">${MONTHS_MY[p.bulan - 1]} ${p.tahun}</p>
+        <p class="font-semibold text-slate-800">${MONTHS_MY[p.bulan - 1]}</p>
         <p class="text-[11px] text-slate-500">${p.status === 'Disahkan' && p.tarikhSah ? 'Disahkan ' + new Date(p.tarikhSah).toLocaleDateString('ms-MY') : (p.tarikhMasa ? 'Dihantar ' + new Date(p.tarikhMasa).toLocaleDateString('ms-MY') : '-')}</p>
       </div>
       <div class="text-right whitespace-nowrap">
@@ -1253,7 +1266,7 @@ document.getElementById('btnInstallApp').addEventListener('click', async () => {
   setHidden('btnInstallApp', true);
 });
 
-setMobileView('ringkasan');
+setMobileView('bayar');
 applyTheme();
 
 /* ===== Log masuk ahli, profil, pengeluaran ===== */
@@ -1276,12 +1289,40 @@ function setAuthStep(n) {
   setHidden('authStep1', n !== 1);
   setHidden('authStep2', n !== 2);
 }
+function gredInfo(jawatan) {
+  const m = /\b(UG|U|W|N|H)\s*(\d+)\b/i.exec(jawatan || '');
+  if (!m) return null;
+  return { kod: m[1].toUpperCase() + m[2], no: Number(m[2]) };
+}
+// Kumpulan ikut nombor gred: sama nombor = sama kumpulan (huruf dikekalkan), 9 ke atas digabung
+function kumpulanGred(jawatan) {
+  const g = gredInfo(jawatan);
+  if (!g) return 'lain';
+  return g.no >= 9 ? '9+' : String(g.no);
+}
+function labelKumpulan(key, list) {
+  if (key === 'lain') return 'Tiada gred';
+  const kods = [...new Set(list.filter(s => kumpulanGred(s.jawatan) === key).map(s => gredInfo(s.jawatan)))].sort((a, b) => a.no - b.no || a.kod.localeCompare(b.kod)).map(g => g.kod);
+  return (key === '9+' ? 'Gred 9 ke atas' : `Gred ${key}`) + ` (${kods.join(', ')})`;
+}
+function susunKumpulan(a, b) {
+  const x = a === 'lain' ? 99 : (a === '9+' ? 9 : Number(a));
+  const y = b === 'lain' ? 99 : (b === '9+' ? 9 : Number(b));
+  return x - y;
+}
+let authPilihan = '';
+
 function authFilterList() {
-  const j = document.getElementById('authJawatan').value;
+  const g = document.getElementById('authGred').value;
   const q = document.getElementById('authCari').value.trim().toLowerCase();
-  const list = authStaff.filter(s => (!j || s.jawatan === j) && (!q || s.nama.toLowerCase().includes(q)));
-  document.getElementById('authStaff').innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.nama)} (${esc(s.jawatan)})</option>`).join('');
-  document.getElementById('authNext').disabled = list.length === 0;
+  const list = authStaff.filter(s => (!g || kumpulanGred(s.jawatan) === g) && (!q || s.nama.toLowerCase().includes(q)));
+  document.getElementById('authSenarai').innerHTML = list.length ? list.map(s => {
+    const on = s.id === authPilihan;
+    return `<button type="button" data-id="${esc(s.id)}" class="w-full text-left px-3 py-2.5 ${on ? 'bg-teal-700 text-white' : 'text-slate-200 hover:bg-[#15233a]'}">
+      <span class="block text-sm font-semibold">${esc(s.nama)}</span>
+      <span class="block text-[11px] ${on ? 'text-teal-100' : 'text-slate-400'}">${esc(s.jawatan)}</span></button>`;
+  }).join('') : '<p class="px-3 py-4 text-xs text-slate-400">Tiada nama sepadan.</p>';
+  document.getElementById('authNext').disabled = !list.some(s => s.id === authPilihan);
 }
 async function showAuthGate() {
   hideSplash();
@@ -1292,15 +1333,19 @@ async function showAuthGate() {
   try {
     const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'listAhli' }) });
     authStaff = (await res.json()).staff || [];
-    const jw = [...new Set(authStaff.map(s => s.jawatan))].sort();
-    document.getElementById('authJawatan').innerHTML = '<option value="">Semua Jawatan</option>' + jw.map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('');
+    const kumpulan = [...new Set(authStaff.map(x => kumpulanGred(x.jawatan)))].sort(susunKumpulan);
+    document.getElementById('authGred').innerHTML = '<option value="">Semua Gred</option>' + kumpulan.map(k => `<option value="${k}">${esc(labelKumpulan(k, authStaff))}</option>`).join('');
     authFilterList();
   } catch (e) { authErr('Tidak dapat berhubung dengan pelayan. Cuba lagi.'); }
 }
-document.getElementById('authJawatan').addEventListener('change', authFilterList);
+document.getElementById('authGred').addEventListener('change', authFilterList);
+document.getElementById('authSenarai').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-id]');
+  if (b) { authPilihan = b.dataset.id; authFilterList(); }
+});
 document.getElementById('authCari').addEventListener('input', authFilterList);
 document.getElementById('authNext').addEventListener('click', async () => {
-  authChoice = document.getElementById('authStaff').value;
+  authChoice = authPilihan;
   if (!authChoice) return;
   const nama = (authStaff.find(s => s.id === authChoice) || {}).nama || '';
   try {
@@ -1530,5 +1575,19 @@ function setAliranTab(j) {
 document.getElementById('tabKeluar').addEventListener('click', () => setAliranTab('Keluar'));
 document.getElementById('tabMasuk').addEventListener('click', () => setAliranTab('Masuk'));
 setAliranTab('Keluar');
+
+/* ===== Banner pasang app (Android & iOS) ===== */
+const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isAppPasang = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+function renderInstallBanner() {
+  const tutup = localStorage.getItem('kbk_install_tutup') === '1';
+  setHidden('installBanner', tutup || isAppPasang || !state.session);
+  setHidden('installIos', !isIosDevice);
+  setHidden('installAndroid', isIosDevice);
+}
+document.getElementById('btnTutupInstall').addEventListener('click', () => {
+  try { localStorage.setItem('kbk_install_tutup', '1'); } catch (e) { /* abaikan */ }
+  renderInstallBanner();
+});
 
 bootAuth();
