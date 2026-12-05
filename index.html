@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelab Budaya Korporat — KP Bandar Mentakab</title>
+  <meta name="description" content="Sistem yuran dan aliran tunai Kelab Budaya Korporat, Klinik Pergigian Bandar Mentakab." />
+  <meta name="theme-color" content="#0f2942" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+    .card-shadow { box-shadow: 0 2px 10px rgba(15, 41, 66, 0.06); }
+    #splash { transition: opacity .35s ease; }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    @keyframes splashPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    #splash img { animation: splashPulse 1.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } }
+      [data-view] { scroll-margin-top: 1rem; }
+    @media (max-width: 1023px) {
+      body[data-mview="ringkasan"] [data-view]:not([data-view~="ringkasan"]),
+      body[data-mview="bayar"] [data-view]:not([data-view~="bayar"]),
+      body[data-mview="tertunggak"] [data-view]:not([data-view~="tertunggak"]),
+      body[data-mview="lagi"] [data-view]:not([data-view~="lagi"]) { display: none !important; }
+    }
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #0b1420; color: #e2e8f0; }
+    html.dark #splash { background-color: #ffffff; }
+    html.dark .bg-white, html.dark .bg-slate-50 { background-color: #15233a; }
+    html.dark .bg-slate-100 { background-color: #1b2c44; }
+    html.dark .bg-amber-50 { background-color: #3b2d10; }
+    html.dark .bg-rose-50 { background-color: #3a1820; }
+    html.dark .bg-teal-50 { background-color: #0f2f2c; }
+    html.dark .bg-emerald-50 { background-color: #0f2e22; }
+    html.dark .text-slate-800, html.dark .text-\[\#0f2942\] { color: #e2e8f0; }
+    html.dark .text-slate-700 { color: #cbd5e1; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8; }
+    html.dark .text-amber-900 { color: #fde68a; }
+    html.dark .text-rose-800, html.dark .text-rose-700 { color: #fda4af; }
+    html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-100 { border-color: #263a57; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #0f1b2c; color: #e2e8f0; border-color: #334155; }
+    html.dark .card-shadow { box-shadow: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Skrin Pemuatan -->
+  <div id="splash" class="fixed inset-0 z-[60] bg-white flex flex-col items-center justify-center">
+    <img src="logo.png" alt="Logo Kelab Budaya Korporat 2027-2029" class="w-64 h-64 sm:w-72 sm:h-72 object-contain" />
+    <p id="splashStatus" class="text-[11px] text-slate-500 mt-4">Memuatkan data...</p>
+  </div>
+
+  <!-- Banner Status Sambungan -->
+  <div id="networkBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-amber-600 text-white text-center text-xs py-1.5 font-medium">
+    Tiada sambungan internet atau pelayan perlahan. Semak sambungan sebelum menghantar rekod.
+  </div>
+
+  <!-- Sidebar Kiri (PC) / Bottom Nav (Telefon) -->
+  <aside class="no-print bg-[#0f2942] text-white lg:w-64 lg:min-h-screen flex-shrink-0 flex flex-col justify-between">
+    <div>
+      <div class="p-4 lg:p-5 border-b border-slate-700/70 flex items-center justify-between lg:block">
+        <div class="flex items-center gap-3">
+          <img src="logo-emblem.png" alt="Logo Kelab Budaya Korporat" width="48" height="48" class="w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-white p-0.5 object-contain flex-shrink-0" />
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-teal-300 font-semibold">KP Bandar Mentakab</span>
+            <h1 class="text-base lg:text-lg font-bold leading-snug">Kelab Budaya Korporat</h1>
+          </div>
+        </div>
+        <select id="yearSelectMobile" aria-label="Tahun rekod" class="lg:hidden bg-slate-800 border border-slate-600 rounded px-2 py-1 text-xs text-white mr-2"><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option></select>
+        <button id="btnAdminToggleMobile" class="lg:hidden text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-600">
+          Admin
+        </button>
+      </div>
+
+      <nav class="hidden lg:flex flex-col p-3 space-y-1 text-sm">
+        <a href="#sectionDashboard" class="px-3 py-2.5 rounded-lg bg-slate-800/80 text-white font-medium">Dashboard Utama</a>
+        <a href="#sectionBayaran" class="px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">Akaun & Bayaran Saya</a>
+        <a href="#sectionPrestasi" class="px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">Prestasi Mengikut Jawatan</a>
+        <button id="btnAdminToggleDesktop" class="mt-4 w-full text-left px-3 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold">
+          Log Masuk Bendahari / Admin
+        </button>
+      </nav>
+    </div>
+
+    <div class="hidden lg:block p-4 border-t border-slate-700/70 text-xs text-slate-300 space-y-2">
+      <div class="flex items-center justify-between">
+        <span>Tahun Rekod:</span>
+        <select id="yearSelectDesktop" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-white">
+          <option value="2027" selected>2027</option>
+          <option value="2028">2028</option>
+          <option value="2029">2029</option>
+        </select>
+      </div>
+      <p class="text-[11px] text-slate-400">Bendahari: Dr. Amirah binti Ahmad Zaki</p>
+    </div>
+  </aside>
+
+  <!-- Kandungan Utama -->
+  <main class="flex-1 p-4 lg:p-6 max-w-7xl mx-auto w-full space-y-5 pb-20 lg:pb-8">
+
+    <!-- Header Atas & Kad Profil Peribadi -->
+    <header class="bg-white rounded-xl p-4 lg:px-6 card-shadow border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-lg lg:text-xl font-bold text-[#0f2942]">Sistem Yuran & Aliran Tunai Kelab</h2>
+          <span id="badgeYear" class="text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded-full">2027</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Paparan ringkasan telus untuk semua ahli & pengesahan bayaran bulanan</p>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+        <div>
+          <p id="welcomeGreeting" class="text-sm font-bold text-slate-800">Selamat Datang, Tetamu</p>
+          <p id="welcomeRole" class="text-xs text-slate-500">Sila tetapkan profil anda</p>
+        </div>
+        <button id="btnOpenProfileModal" class="no-print text-xs font-medium text-[#0f2942] bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1.5 rounded-lg">
+          Log Keluar
+        </button>
+        <button id="btnOpenSettings" type="button" aria-label="Tetapan bunyi dan getaran" title="Tetapan" class="no-print text-[#0f2942] bg-white hover:bg-slate-100 border border-slate-300 p-1.5 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Notis daripada Bendahari -->
+    <div id="noticeBox" role="note" class="hidden whitespace-pre-line bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-3 text-sm"></div>
+
+    <section id="profilSaya" data-view="ringkasan" class="hidden bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-teal-700 font-bold">Profil Saya</p>
+          <p id="profilNama" class="text-base font-bold text-[#0f2942]"></p>
+          <p id="profilMeta" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-[11px] sm:w-80">
+          <div class="bg-emerald-50 rounded-lg px-3 py-2"><p id="profilSah" class="text-lg font-extrabold text-emerald-700">0</p><p class="text-slate-600">Disahkan</p></div>
+          <div class="bg-amber-50 rounded-lg px-3 py-2"><p id="profilSemak" class="text-lg font-extrabold text-amber-700">0</p><p class="text-slate-600">Menunggu</p></div>
+          <div class="bg-rose-50 rounded-lg px-3 py-2"><p id="profilTg" class="text-lg font-extrabold text-rose-700">0</p><p class="text-slate-600">Belum Bayar</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="amaranPeribadi data-view="ringkasan bayar" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 lg:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-rose-800">Anda tertunggak <span id="amaranBulan">0</span> bulan · RM <span id="amaranJumlah">0.00</span></p>
+        <p id="amaranSenarai" class="text-xs text-rose-700 mt-0.5"></p>
+      </div>
+      <button id="btnBayarSemuaTertunggak" type="button" class="text-xs font-semibold bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 rounded-lg shadow-sm">Bayar semua tertunggak</button>
+    </section>
+
+    <!-- Baris 1: 4 Kad KPI Utama -->
+    <section id="sectionDashboard" data-view="ringkasan" class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+      <div id="cardBaki" class="bg-white rounded-xl p-4 card-shadow border-l-4 border-teal-600">
+        <p class="text-xs font-medium text-slate-500">Baki Semasa Kelab</p>
+        <p id="kpiBaki" class="text-xl lg:text-2xl font-extrabold text-teal-700 mt-1">RM 0.00</p>
+        <p id="kpiBakiAwal" class="text-[11px] text-slate-400 mt-1">Baki permulaan: RM 0.00</p>
+      </div>
+
+      <div id="cardMasuk" class="bg-white rounded-xl p-4 card-shadow border-l-4 border-blue-600">
+        <p class="text-xs font-medium text-slate-500">Jumlah Kutipan Masuk</p>
+        <p id="kpiMasuk" class="text-xl lg:text-2xl font-extrabold text-blue-700 mt-1">RM 0.00</p>
+        <p class="text-[11px] text-slate-400 mt-1">Yuran disahkan & lain-lain</p>
+      </div>
+
+      <div id="cardKeluar" class="bg-white rounded-xl p-4 card-shadow border-l-4 border-rose-500">
+        <p class="text-xs font-medium text-slate-500">Jumlah Perbelanjaan Keluar</p>
+        <p id="kpiKeluar" class="text-xl lg:text-2xl font-extrabold text-rose-600 mt-1">RM 0.00</p>
+        <p class="text-[11px] text-slate-400 mt-1">Jamuan, pertandingan & aktiviti</p>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 card-shadow border-l-4 border-indigo-600">
+        <p class="text-xs font-medium text-slate-500">Pematuhan Bulan Semasa</p>
+        <p id="kpiPematuhan" class="text-xl lg:text-2xl font-extrabold text-indigo-700 mt-1">0%</p>
+        <p id="kpiPematuhanSub" class="text-[11px] text-slate-400 mt-1">0 / 63 staf aktif lunas</p>
+      </div>
+    </section>
+
+    <!-- Baris 2: 2 Panel Graf Utama -->
+    <section id="chartsSection" data-view="ringkasan" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div id="cardChartAliran" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-[#0f2942]">Aliran Tunai Bulanan (Masuk vs Keluar)</h3>
+          <span id="unjuranBakiBadge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Unjuran Akhir Tahun: RM 0</span>
+        </div>
+        <div class="h-60">
+          <canvas id="chartAliranBulanan"></canvas>
+        </div>
+      </div>
+
+      <div id="cardChartKategori" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-[#0f2942]">Pecahan Perbelanjaan Keluar</h3>
+          <span class="text-[11px] text-slate-400">Ringkasan kategori sahaja</span>
+        </div>
+        <div class="h-60 flex items-center justify-center">
+          <canvas id="chartKategoriKeluar"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Senarai Tertunggak (dipaparkan jika dibenarkan Bendahari) -->
+    <section id="sectionTertunggak" data-view="tertunggak" class="hidden bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-[#0f2942]">Senarai Tertunggak</h3>
+          <p id="tertunggakSummary" class="text-xs text-slate-500"></p>
+        </div>
+        <input type="text" id="tertunggakSearch" placeholder="Cari nama..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 sm:w-56" />
+      </div>
+      <div id="tertunggakList" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
+    </section>
+
+    <!-- Baris 3: Akaun Yuran Individu & Prestasi Mengikut Jawatan -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Panel Kiri (7 kolum): Akaun Yuran & Borang Bayaran -->
+      <div id="sectionBayaran" data-view="bayar" class="lg:col-span-7 bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 id="headingPaymentYear" class="text-sm font-bold text-[#0f2942]">Status Yuran & Rekod Bayaran</h3>
+            <p id="subInfoPembayar" class="text-xs text-slate-500">Pilih kotak bulan di bawah untuk menanda bayaran</p>
+          </div>
+
+          <label class="no-print inline-flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium">
+            <input type="checkbox" id="togglePayForOther" class="rounded text-teal-600 focus:ring-teal-500" />
+            <span>Bayar bagi pihak rakan lain</span>
+          </label>
+        </div>
+
+        <div id="otherStaffSelectorBox" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2.5">
+          <p class="text-xs font-semibold text-amber-900">Mod Bayaran Bagi Pihak Rakan Sejawat</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="filterJawatanOther" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2">
+              <option value="">Semua Jawatan</option>
+            </select>
+            <input type="text" id="searchNamaOther" placeholder="Cari nama rakan..." class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2" />
+          </div>
+          <select id="selectTargetStaff" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-medium"></select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-[11px]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Disahkan</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Menunggu Semakan</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tertunggak</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Belum Tiba / Dikecualikan</span>
+        </div>
+
+        <div id="monthsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+
+        <div id="pendingUserBox" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <p class="text-xs font-semibold text-slate-700 mb-1.5">Rekod Menunggu Semakan Bendahari:</p>
+          <div id="pendingUserList" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <label class="no-print block text-xs space-y-1 mb-3"><span class="font-semibold text-slate-700">Gambar resit bayaran (pilihan)</span><input type="file" id="resitUpload" accept="image/*" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" /></label>
+        <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-slate-500">Bulan Dipilih: <strong id="selectedMonthsText" class="text-slate-800">Tiada</strong></p>
+            <p class="text-base font-extrabold text-[#0f2942] mt-0.5">Jumlah Bayaran: <span id="selectedTotalAmount">RM 0.00</span></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnShowQr" type="button" class="text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg">
+              Papar Kod QR
+            </button>
+            <button id="btnSubmitPayment" type="button" class="text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg shadow-sm disabled:opacity-50" disabled>
+              Rekod & Hantar WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <div id="qrAndWhatsappBox" class="hidden border border-teal-200 bg-teal-50/50 rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div id="qrImageContainer" class="w-36 h-36 bg-white border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden p-1.5 text-center text-[11px] text-slate-400">
+              Imej QR belum dimuat naik oleh Bendahari
+            </div>
+            <div class="flex-1 space-y-2 text-xs">
+              <p class="font-bold text-[#0f2942]">Hantar Bukti Resit ke Bendahari</p>
+              <p class="text-slate-600">Dr. Amirah binti Ahmad Zaki (<span class="font-semibold">+60 19-533 4020</span>)</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a id="linkWhatsappDirect" href="https://wa.me/60195334020" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-2 rounded-lg">
+                  Buka WhatsApp Bendahari
+                </a>
+                <button id="btnCopyWhatsappText" type="button" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-2 rounded-lg">
+                  Salin Teks Mesej
+                </button>
+                <a id="btnDownloadQr" href="#" download="QR_Kelab_Budaya_Korporat.png" class="hidden bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-2 rounded-lg">
+                  Muat Turun QR
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Kanan (5 kolum): Prestasi Kutipan Mengikut Jawatan -->
+      <div id="sectionPrestasi" data-view="ringkasan" class="lg:col-span-5 bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80 flex flex-col justify-between">
+        <div>
+          <div class="border-b border-slate-100 pb-3 mb-3">
+            <h3 class="text-sm font-bold text-[#0f2942]">Prestasi Kutipan Mengikut Jawatan</h3>
+            <p class="text-xs text-slate-500">Peratusan lunas sehingga bulan rujukan semasa (gabungan semua staf aktif)</p>
+          </div>
+          <div id="jawatanPerformanceList" class="space-y-3"></div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100">
+          * Rekod individu tidak dipaparkan secara umum bagi menjaga privasi ahli.
+        </p>
+      </div>
+    </section>
+
+    <section id="sectionSejarah" data-view="bayar" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80">
+      <h3 class="text-sm font-bold text-[#0f2942] border-b border-slate-100 pb-3">Sejarah Bayaran Saya</h3>
+      <div id="historyList" class="divide-y divide-slate-100 text-xs"></div>
+      <div id="histPreview" class="hidden mt-3"><img id="histImg" alt="Gambar resit" class="max-h-96 mx-auto rounded-lg border border-slate-200" /></div>
+    </section>
+
+    <section id="sectionLagi" data-view="lagi" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-slate-200/80 space-y-5 text-xs text-slate-600">
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-[#0f2942]">Pasang Aplikasi ke Telefon</h3>
+        <ol class="list-decimal pl-4 space-y-1">
+          <li>Buka pautan app ini dalam Chrome (Android).</li>
+          <li>Tekan ikon tiga titik di penjuru atas kanan.</li>
+          <li>Pilih "Pasang aplikasi" atau "Tambah ke skrin utama".</li>
+        </ol>
+        <button id="btnInstallApp" type="button" class="hidden text-xs font-semibold bg-[#0f2942] text-white px-4 py-2 rounded-lg">Pasang sekarang</button>
+        <p class="text-[11px] text-slate-400">iPhone: buka dalam Safari, tekan Kongsi, kemudian Tambah ke Skrin Utama.</p>
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-[#0f2942]">Cara Membayar</h3>
+        <ol class="list-decimal pl-4 space-y-1">
+          <li>Di tab Bayar, pilih nama anda dan bulan yang ingin dibayar.</li>
+          <li>Tekan "Rekod & Hantar WhatsApp", kemudian hantar mesej kepada Bendahari.</li>
+          <li>Bayaran akan bertanda Disahkan selepas Bendahari menyemaknya.</li>
+        </ol>
+      </div>
+      <p>Bendahari: Dr. Amirah binti Ahmad Zaki · <a href="https://wa.me/60195334020" target="_blank" rel="noopener" class="font-semibold text-teal-700">+60 19-533 4020</a></p>
+      <p class="text-[11px] text-slate-400">Tetapan bunyi, getaran dan tema disimpan pada peranti ini. Buka ikon gear di header.</p>
+    </section>
+
+    <section id="sectionPengeluaran" data-view="lagi" class="hidden bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-rose-600 space-y-4">
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" id="tabKeluar" class="py-2.5 rounded-lg font-bold bg-rose-600 text-white">Pengeluaran</button>
+        <button type="button" id="tabMasuk" class="py-2.5 rounded-lg font-bold bg-slate-100 text-slate-700">Duit Masuk</button>
+      </div>
+      <form id="formPengeluaran" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <input type="date" id="pgTarikh" required class="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+        <select id="pgKategori" class="border border-slate-300 rounded-lg px-2.5 py-2 bg-white"></select>
+        <input type="text" id="pgPerkara" required placeholder="Perkara (cth: Jamuan Raya)" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+        <input type="number" step="0.01" min="0.1" id="pgJumlah" required placeholder="Jumlah RM" class="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+        <input type="file" id="pgResit" accept="image/*" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+        <button type="submit" id="btnAliranSimpan" class="sm:col-span-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-lg">Rekod Pengeluaran</button>
+      </form>
+      <div id="pgList" class="divide-y divide-slate-100 text-xs max-h-72 overflow-y-auto"></div>
+      <div id="resitPreview" class="hidden"><img id="resitImg" alt="Resit" class="max-h-96 mx-auto rounded-lg border border-slate-200" /></div>
+    </section>
+
+    <!-- PANEL ADMIN / BENDAHARI -->
+    <section id="adminPanel" data-view="lagi" class="hidden bg-white rounded-xl p-4 lg:p-6 card-shadow border-2 border-[#0f2942] space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Mod Bendahari / Pentadbir</span>
+          <h3 class="text-base font-bold text-[#0f2942]">Pengurusan Kewangan & Pengesahan</h3>
+        </div>
+        <div class="no-print flex flex-wrap gap-2">
+          <button id="btnExportCsv" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-3 py-1.5 rounded-lg border border-slate-300">Eksport CSV</button>
+          <button onclick="window.print()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-3 py-1.5 rounded-lg border border-slate-300">Cetak PDF</button>
+          <button id="btnAdminLogout" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium px-3 py-1.5 rounded-lg border border-rose-200">Keluar Admin</button>
+        </div>
+      </div>
+
+      <div class="no-print flex flex-wrap gap-2 border-b border-slate-200 pb-2 text-xs font-semibold">
+        <button data-admin-tab="tabSemakan" class="admin-tab-btn px-3 py-1.5 rounded-lg bg-[#0f2942] text-white">Semakan Bayaran</button>
+        <button data-admin-tab="tabAliran" class="admin-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Duit Keluar & Masuk</button>
+        <button data-admin-tab="tabTertunggak" class="admin-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Tertunggak (<span id="adminArrearsCount">0</span>)</button>
+        <button data-admin-tab="tabAhli" class="admin-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Senarai Ahli (<span id="adminStaffCount">66</span>)</button>
+        <button data-admin-tab="tabTetapan" class="admin-tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Tetapan & QR</button>
+      </div>
+
+      <div id="tabSemakan" class="admin-tab-content space-y-4">
+        <div class="flex flex-col sm:flex-row gap-2 justify-between">
+          <input type="text" id="adminSearchPayment" placeholder="Cari nama pembayar atau bulan..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 sm:w-72" />
+          <select id="adminFilterPaymentStatus" class="text-xs border border-slate-300 rounded-lg px-3 py-2">
+            <option value="Menunggu Semakan">Menunggu Semakan Sahaja</option>
+            <option value="Disahkan">Sudah Disahkan (Audit / Tarik Sah)</option>
+            <option value="ALL">Semua Rekod</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-2.5">Nama Penerima</th>
+                <th class="p-2.5">Bulan</th>
+                <th class="p-2.5">Jumlah</th>
+                <th class="p-2.5">Dibayar Oleh</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5 text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="adminPaymentsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabAliran" class="admin-tab-content hidden space-y-4">
+        <form id="formAddAliran" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+          <input type="date" id="aliranTarikh" required class="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+          <select id="aliranJenis" class="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <option value="Keluar">Duit Keluar</option>
+            <option value="Masuk">Duit Masuk (Lain-lain)</option>
+          </select>
+          <select id="aliranKategori" class="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <option value="Jamuan">Jamuan</option>
+            <option value="Pertandingan">Pertandingan</option>
+            <option value="Kebajikan / Sumbangan">Kebajikan / Sumbangan</option>
+            <option value="Hadiah / Cenderamata">Hadiah / Cenderamata</option>
+            <option value="Operasi / Lain-lain">Operasi / Lain-lain</option>
+          </select>
+          <input type="text" id="aliranPerkara" placeholder="Perkara (cth: Jamuan Raya)" required class="lg:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+          <div class="flex gap-2">
+            <input type="number" step="0.01" min="0.1" id="aliranJumlah" placeholder="RM" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-3 py-2 rounded-lg whitespace-nowrap">Simpan</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-2.5">Tarikh</th>
+                <th class="p-2.5">Jenis</th>
+                <th class="p-2.5">Kategori</th>
+                <th class="p-2.5">Perkara</th>
+                <th class="p-2.5">Jumlah</th>
+                <th class="p-2.5 text-right">Padam</th>
+              </tr>
+            </thead>
+            <tbody id="adminAliranTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabTertunggak" class="admin-tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p id="adminArrearsSummary" class="text-xs text-slate-600"></p>
+          <button id="btnExportArrearsCsv" type="button" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-3 py-1.5 rounded-lg border border-slate-300">Eksport CSV Tertunggak</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-2.5">Nama</th>
+                <th class="p-2.5">Jawatan</th>
+                <th class="p-2.5">Bulan Tertunggak</th>
+                <th class="p-2.5 text-right">Jumlah</th>
+                <th class="p-2.5 text-right">Mesej</th>
+              </tr>
+            </thead>
+            <tbody id="adminArrearsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabAhli" class="admin-tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between gap-2">
+          <input type="text" id="adminSearchStaff" placeholder="Cari nama atau jawatan..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 sm:w-72" />
+          <button id="btnNewStaffModal" class="text-xs bg-[#0f2942] text-white font-semibold px-3 py-2 rounded-lg">+ Tambah Ahli Baharu</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-2.5">Nama</th>
+                <th class="p-2.5">Jawatan</th>
+                <th class="p-2.5">Kadar</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5 text-right">Ubah</th>
+              </tr>
+            </thead>
+            <tbody id="adminStaffTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabTetapan" class="admin-tab-content hidden">
+        <form id="formAdminSettings" class="space-y-6 text-xs max-w-2xl">
+          <fieldset class="space-y-3">
+            <legend class="font-bold text-[#0f2942] text-sm mb-1">Paparan kepada ahli</legend>
+            <p class="text-slate-500">Bendahari sentiasa nampak semua data dalam panel ini. Bila dimatikan, data berkenaan tidak dihantar kepada ahli.</p>
+            <label class="flex items-start gap-3"><input type="checkbox" id="setPaparTertunggak" class="mt-0.5 w-4 h-4 rounded text-teal-600" /><span><span class="block font-semibold text-slate-800">Papar senarai tertunggak</span><span class="text-slate-500">Nama, bulan dan jumlah RM tertunggak dipaparkan kepada semua ahli. Jika mati, ahli hanya nampak rekod sendiri.</span></span></label>
+            <label class="flex items-start gap-3"><input type="checkbox" id="setPaparBaki" class="mt-0.5 w-4 h-4 rounded text-teal-600" /><span><span class="block font-semibold text-slate-800">Papar baki kelab</span><span class="text-slate-500">Kad Baki Semasa dan unjuran akhir tahun.</span></span></label>
+            <label class="flex items-start gap-3"><input type="checkbox" id="setPaparAliran" class="mt-0.5 w-4 h-4 rounded text-teal-600" /><span><span class="block font-semibold text-slate-800">Papar aliran tunai</span><span class="text-slate-500">Kad Kutipan Masuk, Perbelanjaan Keluar dan graf bulanan.</span></span></label>
+            <label class="flex items-start gap-3"><input type="checkbox" id="setPaparPecahan" class="mt-0.5 w-4 h-4 rounded text-teal-600" /><span><span class="block font-semibold text-slate-800">Papar pecahan perbelanjaan</span><span class="text-slate-500">Graf kategori perbelanjaan keluar.</span></span></label>
+          </fieldset>
+
+          <fieldset class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <legend class="font-bold text-[#0f2942] text-sm mb-1">Peraturan & tahun</legend>
+            <div class="sm:col-span-2">
+              <label for="setHariTertunggak" class="block font-semibold text-slate-700 mb-1">Bulan semasa dikira tertunggak selepas hari ke- (1–28)</label>
+              <input type="number" id="setHariTertunggak" min="1" max="28" step="1" class="w-full sm:w-40 border border-slate-300 rounded-lg px-3 py-2" />
+              <p class="text-slate-500 mt-1">Bulan yang sudah lepas sentiasa dikira tertunggak. Nilai 1 bermaksud terus pada awal bulan.</p>
+            </div>
+            <div><label for="setTahunMula" class="block font-semibold text-slate-700 mb-1">Tahun mula</label><input type="number" id="setTahunMula" min="2000" max="2100" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+            <div><label for="setTahunAktif" class="block font-semibold text-slate-700 mb-1">Tahun aktif (dibuka secara lalai)</label><input type="number" id="setTahunAktif" min="2000" max="2100" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+            <div><label for="setTahunAkhir" class="block font-semibold text-slate-700 mb-1">Tahun akhir</label><input type="number" id="setTahunAkhir" min="2000" max="2100" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+          </fieldset>
+
+          <fieldset class="space-y-3">
+            <legend class="font-bold text-[#0f2942] text-sm mb-1">Notis & mesej</legend>
+            <div>
+              <label for="setNotis" class="block font-semibold text-slate-700 mb-1">Notis di dashboard (kosongkan untuk sembunyi)</label>
+              <textarea id="setNotis" rows="3" maxlength="500" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="Cth: Yuran Jun ditutup pada 20 hb."></textarea>
+            </div>
+            <div>
+              <label for="setWaTemplate" class="block font-semibold text-slate-700 mb-1">Templat mesej WhatsApp</label>
+              <textarea id="setWaTemplate" rows="9" maxlength="1500" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono"></textarea>
+              <p class="text-slate-500 mt-1">Ruang kosong yang boleh digunakan: <code>{bendahari}</code> <code>{nama}</code> <code>{jawatan}</code> <code>{bulan}</code> <code>{jumlah}</code> <code>{tahun}</code> <code>{rujukan}</code> <code>{catatan}</code>. Baris yang ruang kosongnya tiada nilai (cth catatan) dibuang secara automatik.</p>
+              <button type="button" id="btnResetWaTemplate" class="mt-1.5 text-[#0f2942] font-semibold hover:underline">Pulihkan templat asal</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="space-y-3">
+            <legend class="font-bold text-[#0f2942] text-sm mb-1">Peringatan tertunggak</legend>
+            <div>
+              <label for="setWaReminder" class="block font-semibold text-slate-700 mb-1">Templat mesej peringatan (untuk WhatsApp)</label>
+              <textarea id="setWaReminder" rows="7" maxlength="1500" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono"></textarea>
+              <p class="text-slate-500 mt-1">Ruang: <code>{nama}</code> <code>{jawatan}</code> <code>{bulan}</code> <code>{jumlah}</code> <code>{tahun}</code> <code>{bendahari}</code> <code>{pautanQr}</code>. Kosongkan untuk templat asal. Pautan QR ditulis sebagai teks kerana WhatsApp tak boleh lampir imej daripada pautan.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <legend class="font-bold text-[#0f2942] text-sm mb-1">Kewangan & keselamatan</legend>
+            <div>
+              <label for="setBakiPermulaan" class="block font-semibold text-slate-700 mb-1">Baki Permulaan Kelab (RM)</label>
+              <input type="number" step="0.01" id="setBakiPermulaan" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label for="setNewPin" class="block font-semibold text-slate-700 mb-1">Tukar PIN Admin (Kosongkan jika kekal)</label>
+              <input type="password" id="setNewPin" placeholder="Minimum 4 aksara" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="md:col-span-2">
+              <label for="setQrFile" class="block font-semibold text-slate-700 mb-1">Muat Naik / Tukar Imej Kod QR Kelab</label>
+              <input type="file" id="setQrFile" accept="image/*" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" />
+            </div>
+          </fieldset>
+
+          <div>
+            <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-4 py-2 rounded-lg">Simpan Tetapan</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav Telefon -->
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex text-xs font-semibold z-40 pb-[env(safe-area-inset-bottom)]">
+    <button type="button" data-mview-btn="ringkasan" class="flex-1 py-3 text-slate-500">Ringkasan</button>
+    <button type="button" data-mview-btn="bayar" class="flex-1 py-3 text-slate-500">Bayar</button>
+    <button type="button" data-mview-btn="tertunggak" class="hidden flex-1 py-3 text-slate-500">Tertunggak</button>
+    <button type="button" data-mview-btn="lagi" class="flex-1 py-3 text-slate-500">Lagi</button>
+  </nav>
+
+  <!-- Toast Pemberitahuan -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed top-4 inset-x-4 sm:left-auto sm:right-4 sm:w-80 z-[70] bg-emerald-700 text-white rounded-xl shadow-lg px-4 py-3 text-sm font-medium"></div>
+
+  <!-- Modal Tetapan Bunyi & Getaran -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl text-xs">
+      <div>
+        <h3 class="text-base font-bold text-[#0f2942]">Tetapan</h3>
+        <p class="text-slate-500 mt-0.5">Disimpan pada peranti ini sahaja.</p>
+      </div>
+      <label class="flex items-center justify-between gap-3 py-1">
+        <span><span class="block font-semibold text-slate-800">Bunyi sentuhan</span><span class="text-slate-500">Bunyi klik ringkas bila menekan butang</span></span>
+        <input type="checkbox" id="setTapSound" class="w-5 h-5 rounded text-teal-600" />
+      </label>
+      <label class="flex items-center justify-between gap-3 py-1">
+        <span><span class="block font-semibold text-slate-800">Getaran</span><span class="text-slate-500">Telefon bergetar bila tekan dan bila bayaran disahkan</span></span>
+        <input type="checkbox" id="setVibrate" class="w-5 h-5 rounded text-teal-600" />
+      </label>
+      <label class="flex items-center justify-between gap-3 py-1">
+        <span><span class="block font-semibold text-slate-800">Bunyi bayaran disahkan</span><span class="text-slate-500">Dimainkan bila Bendahari mengesahkan bayaran anda</span></span>
+        <input type="checkbox" id="setConfirmSound" class="w-5 h-5 rounded text-teal-600" />
+      </label>
+      <div>
+        <label for="setVolume" class="block font-semibold text-slate-800 mb-1">Kelantangan: <span id="setVolumeText">80%</span></label>
+        <input type="range" id="setVolume" min="0" max="100" step="5" class="w-full accent-teal-600" />
+      </div>
+      <div class="flex justify-between gap-2 pt-1">
+        <button id="btnTestConfirm" type="button" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 font-medium">Cuba bunyi disahkan</button>
+        <button id="btnCloseSettings" type="button" class="px-4 py-2 rounded-lg bg-[#0f2942] text-white font-semibold">Tutup</button>
+      </div>
+      <div><label for="setTheme" class="block font-semibold text-slate-800 mb-1">Tema</label><select id="setTheme" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"><option value="auto">Ikut peranti</option><option value="light">Cerah</option><option value="dark">Gelap</option></select></div>
+      <p class="text-[11px] text-slate-400">Getaran tidak disokong pada iPhone. Bunyi pengesahan dimainkan semasa app dibuka.</p>
+    </div>
+  </div>
+
+  <!-- Modal Tetapan Profil Peribadi -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div>
+        <h3 class="text-base font-bold text-[#0f2942]">Tetapkan Profil Anda</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Pilihan ini disimpan pada peranti anda supaya nama tidak tersalah pilih semasa bayaran.</p>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">1. Tapis Jawatan (Pilihan)</label>
+          <select id="profileFilterJawatan" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <option value="">Semua Jawatan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">2. Cari & Pilih Nama Anda</label>
+          <input type="text" id="profileSearchNama" placeholder="Taip nama anda..." class="w-full border border-slate-300 rounded-lg px-3 py-2 mb-2" />
+          <select id="profileSelectStaff" size="6" class="w-full border border-slate-300 rounded-lg p-2"></select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCloseProfileModal" type="button" class="text-xs px-3 py-2 rounded-lg border border-slate-300 text-slate-600">Batal</button>
+        <button id="btnSaveProfile" type="button" class="text-xs px-4 py-2 rounded-lg bg-[#0f2942] text-white font-semibold">Simpan Profil Saya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 shadow-xl text-xs">
+      <h3 class="text-base font-bold text-[#0f2942]">Log Masuk Bendahari</h3>
+      <p class="text-slate-500">Masukkan PIN Admin untuk mengesahkan bayaran & mengurus aliran tunai.</p>
+      <input type="password" id="inputAdminPin" placeholder="Masukkan PIN" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      <p id="pinErrorText" class="hidden text-rose-600 font-medium"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnClosePinModal" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300">Batal</button>
+        <button id="btnVerifyPin" type="button" class="px-4 py-1.5 rounded-lg bg-teal-600 text-white font-semibold">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit / Tambah Ahli (Admin) -->
+  <div id="staffEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl text-xs">
+      <h3 id="staffEditModalTitle" class="text-base font-bold text-[#0f2942]">Kemaskini Ahli</h3>
+      <input type="hidden" id="editStaffId" />
+      <div>
+        <label class="block font-semibold mb-1">Nama Penuh</label>
+        <input type="text" id="editStaffNama" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Jawatan</label>
+        <input type="text" id="editStaffJawatan" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-semibold mb-1">Status</label>
+          <select id="editStaffStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <option value="Aktif">Aktif</option>
+            <option value="Tidak Aktif">Tidak Aktif</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Bulan Dikecualikan (cth: 6,7)</label>
+          <input type="text" id="editStaffExempt" placeholder="1-12 dipisah koma" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCloseStaffEditModal" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300">Batal</button>
+        <button id="btnSaveStaffEdit" type="button" class="px-4 py-1.5 rounded-lg bg-[#0f2942] text-white font-semibold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log masuk & daftar PIN -->
+  <div id="authGate" class="hidden fixed inset-0 z-[80] bg-slate-100 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl card-shadow border border-slate-200/80 w-full max-w-sm p-6 space-y-4">
+      <div class="flex flex-col items-center text-center gap-2">
+        <img src="logo.png" alt="Logo Kelab Budaya Korporat 2027-2029" class="w-40 h-40 object-contain" />
+        <h2 id="authTitle" class="text-base font-bold text-[#0f2942]">Log Masuk Ahli</h2>
+        <p id="authSub" class="text-xs text-slate-500">Pilih nama anda, kemudian masukkan PIN.</p>
+        <p id="authErr" class="hidden text-xs text-rose-600 font-medium"></p>
+      </div>
+      <div id="authStep1" class="space-y-2.5">
+        <select id="authJawatan" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white"><option value="">Semua Jawatan</option></select>
+        <input type="text" id="authCari" placeholder="Taip nama anda..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+        <select id="authStaff" size="6" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></select>
+        <button id="authNext" type="button" class="w-full bg-[#0f2942] text-white text-sm font-semibold py-2.5 rounded-lg disabled:opacity-50" disabled>Seterusnya</button>
+      </div>
+      <div id="authStep2" class="hidden space-y-2.5">
+        <p id="authNama" class="text-xs font-semibold text-slate-700 text-center"></p>
+        <input type="password" inputmode="numeric" maxlength="6" id="authPin" placeholder="PIN" class="w-full text-center text-lg tracking-[0.4em] border border-slate-300 rounded-lg px-3 py-2" />
+        <input type="password" inputmode="numeric" maxlength="6" id="authPin2" placeholder="Sahkan PIN" class="hidden w-full text-center text-lg tracking-[0.4em] border border-slate-300 rounded-lg px-3 py-2" />
+        <div class="flex gap-2 pt-1">
+          <button id="authBack" type="button" class="flex-1 text-xs font-semibold border border-slate-300 rounded-lg py-2.5 text-slate-700">Kembali</button>
+          <button id="authSubmit" type="button" class="flex-1 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-2.5">Log Masuk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
