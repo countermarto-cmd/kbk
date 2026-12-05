@@ -1,4 +1,4 @@
-const GAS_API_URL = 'TAMPAL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI';
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxEZTSUerKumklcZDsPvLeZC1tBGc1qzPVVoA88CpbAP_ucY8TL4nvnvcLBIBY5AVPItQ/exec';
 
 const MONTHS_MY = [
   'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
