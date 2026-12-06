@@ -6,6 +6,8 @@
   <title>Kelab Budaya Korporat — KP Bandar Mentakab</title>
   <meta name="theme-color" content="#004b9b" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -40,6 +42,8 @@
     html.dark .bg-\[\#e8f1fa\], html.dark .bg-\[\#e8f1fa\]\/70, html.dark .bg-\[\#e8f1fa\]\/50 { background-color: #1d3a5f !important; }
     html.dark .border-\[\#d3dee9\], html.dark .border-\[\#bcd3ee\] { border-color: #263c5c !important; }
     html.dark .border-\[\#9db9dd\] { border-color: #33507c !important; }
+    html.dark .welcome-head { background: linear-gradient(90deg, #122238, #1d3a5f) !important; }
+    html.dark .bottom-nav { background: #122238 !important; border-top-color: #33507c !important; }
     html.dark .bg-\[\#eef5ff\] { background-color: #1d3a5f !important; }
     html.dark .bg-sky-50 { background-color: #14324a !important; }
     html.dark .bg-indigo-50 { background-color: #232038 !important; }
@@ -138,7 +142,7 @@
       <button id="btnInstallDismiss" type="button" class="text-slate-500 hover:text-slate-700 font-bold px-2 py-2" aria-label="Tutup">✕</button>
     </div>
     <!-- Header Atas & Kad Profil Peribadi -->
-    <header class="bg-gradient-to-r from-white via-[#eef5ff] to-[#dcecfb] rounded-xl p-4 lg:px-6 card-shadow border-2 border-[#9db9dd] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <header class="welcome-head bg-gradient-to-r from-white via-[#eef5ff] to-[#dcecfb] rounded-xl p-4 lg:px-6 card-shadow border-2 border-[#9db9dd] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
           <h2 class="text-lg lg:text-xl font-bold text-[#0a2a52]" data-i18n="sys_title">Sistem Yuran &amp; Aliran Tunai Kelab</h2>
@@ -564,12 +568,12 @@
   </div>
 
   <!-- Bottom Nav Telefon -->
-  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-gradient-to-r from-[#dcecfb] via-white to-[#dcecfb] border-t-2 border-[#9db9dd] flex justify-around py-2 text-[11px] font-medium text-slate-600 z-40">
-    <button type="button" data-tab-btn="ringkasan" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="nav_summary">Ringkasan</button>
-    <button type="button" data-tab-btn="kalendar" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="tab_calendar">Kalendar</button>
-    <button type="button" data-tab-btn="bayaran" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="nav_my_payment">Bayaran Saya</button>
-    <button type="button" data-tab-btn="prestasi" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="nav_perf_short">Prestasi</button>
-    <button type="button" data-tab-btn="kelab" class="tab-btn-m relative flex flex-col items-center px-2 py-0.5"><span data-i18n="tab_club">Kelab</span><span class="ann-dot hidden absolute top-0 right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500"></span></button>
+  <nav class="bottom-nav no-print lg:hidden fixed bottom-0 inset-x-0 bg-gradient-to-r from-[#dcecfb] via-white to-[#dcecfb] border-t-2 border-[#9db9dd] flex justify-around py-2 text-[11px] font-medium text-slate-600 z-40">
+    <button type="button" data-tab-btn="ringkasan" class="tab-btn-m flex flex-col items-center px-3 py-1 border-2 border-transparent rounded-full" data-i18n="nav_summary">Ringkasan</button>
+    <button type="button" data-tab-btn="kalendar" class="tab-btn-m flex flex-col items-center px-3 py-1 border-2 border-transparent rounded-full" data-i18n="tab_calendar">Kalendar</button>
+    <button type="button" data-tab-btn="bayaran" class="tab-btn-m flex flex-col items-center px-3 py-1 border-2 border-transparent rounded-full" data-i18n="nav_my_payment">Bayaran Saya</button>
+    <button type="button" data-tab-btn="prestasi" class="tab-btn-m flex flex-col items-center px-3 py-1 border-2 border-transparent rounded-full" data-i18n="nav_perf_short">Prestasi</button>
+    <button type="button" data-tab-btn="kelab" class="tab-btn-m relative flex flex-col items-center px-3 py-1 border-2 border-transparent rounded-full"><span data-i18n="tab_club">Kelab</span><span class="ann-dot hidden absolute top-0 right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500"></span></button>
   </nav>
 
   <!-- MODAL LOG MASUK AHLI (Profil) — reka bentuk rasmi -->

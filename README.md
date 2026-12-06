@@ -87,3 +87,9 @@ Pakej ini mengandungi kod penuh untuk sistem bayaran bulanan dan aliran tunai ke
 - Carta donut: palet dikembangkan kepada 10 warna. Bar Prestasi kini bergradasi biru → biru langit dan lebih tebal.
 - Kalendar: kepala hari Sabtu & Ahad berwarna merah; butang bulan sebelum/berikut kini biru penuh.
 - Tiada perubahan Code.gs dalam v4.5 (sama seperti v4.3).
+
+## Kemas Kini v4.6 (6 Disember 2026)
+- Betulkan dark mode: kad "Sistem Yuran & Aliran Tunai Kelab" kini berlatar gradasi biru gelap dalam mod gelap (sebelum ini teks tajuk tidak kelihatan pada latar cerah).
+- Tab bawah (mudah alih): tab dipilih kini berbentuk pil biru penuh berborder dengan tulisan putih; bar bawah ikut tema gelap dalam dark mode.
+- PWA boleh dipasang semula: manifest.json kini merujuk ikon sebenar icon-192.png, icon-512.png dan icon-maskable-512.png (sebelum ini hanya logo.png 680x676 — punca Chrome kata "cannot be installed" dan tunjuk ikon generik). Pautan favicon & apple-touch-icon ditambah.
+- Tiada perubahan Code.gs dalam v4.6 (sama seperti v4.3).

@@ -227,8 +227,12 @@ function switchTab(name) {
       b.classList.toggle('shadow-md', active);
       b.classList.toggle('text-[#c9dcf2]', !active);
     } else {
-      b.classList.toggle('text-[#004b9b]', active);
+      b.classList.toggle('bg-[#004b9b]', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('border-[#0a2a52]', active);
+      b.classList.toggle('shadow-md', active);
       b.classList.toggle('font-bold', active);
+      b.classList.toggle('text-slate-600', !active);
     }
   });
   if (name === 'kelab') markAnnouncementsSeen();
