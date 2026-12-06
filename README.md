@@ -80,3 +80,10 @@ Pakej ini mengandungi kod penuh untuk sistem bayaran bulanan dan aliran tunai ke
 - Border diperbanyak & ditebalkan di seluruh app: kad utama border-2 biru (#9db9dd), kotak bulan Status Yuran border-2, baris senarai admin border-2, modal log masuk border biru, bar navigasi bawah border atas tebal.
 - Kalendar versi PC: tulisan lebih besar dan tebal (md:text-base, font-bold), tajuk bulan lebih besar, nombor hujung minggu (Sabtu & Ahad) berwarna merah.
 - Tiada perubahan Code.gs dalam v4.4 (sama seperti v4.3).
+
+## Kemas Kini v4.5 (6 Disember 2026)
+- Lebih berwarna: bar sisi (PC & jalur jenama mudah alih) kini bergradasi biru gelap dengan tulisan putih/biru muda; tab aktif kekal biru terang.
+- Kepala jadual (thead) kini biru penuh dengan tulisan putih.
+- Carta donut: palet dikembangkan kepada 10 warna. Bar Prestasi kini bergradasi biru → biru langit dan lebih tebal.
+- Kalendar: kepala hari Sabtu & Ahad berwarna merah; butang bulan sebelum/berikut kini biru penuh.
+- Tiada perubahan Code.gs dalam v4.5 (sama seperti v4.3).

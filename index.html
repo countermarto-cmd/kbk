@@ -16,6 +16,7 @@
     .logo-squircle { border-radius: 26%; border: 1px solid var(--line); background: #fff; object-fit: contain; }
     .card-shadow { box-shadow: 0 1px 3px rgba(10, 42, 82, .08); }
     .grade-band-btn[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .tab-btn:hover { background-color: rgba(255, 255, 255, .14); }
     @media print { .no-print { display: none !important; } body { background: #fff !important; } }
 
     /* ===== DARK MODE (html.dark) ===== */
@@ -84,14 +85,14 @@
 
   <div class="flex flex-col lg:flex-row flex-1 w-full max-w-[1400px] mx-auto">
   <!-- Sidebar Kiri (PC) — putih & biru -->
-  <aside class="no-print bg-white text-slate-800 lg:w-64 flex-shrink-0 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#d3dee9]">
+  <aside class="no-print bg-gradient-to-b from-[#0a2a52] via-[#0d3565] to-[#004b9b] text-white lg:w-64 flex-shrink-0 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#0a2a52]">
     <div>
-      <div class="p-4 lg:p-5 border-b border-[#d3dee9] flex items-center justify-between lg:block">
+      <div class="p-4 lg:p-5 border-b border-white/15 flex items-center justify-between lg:block">
         <div class="flex items-center gap-3">
           <img src="logo.png" alt="Logo Kelab KPM" class="logo-squircle w-12 h-12 p-1" />
           <div>
-            <span class="text-[10px] uppercase tracking-[0.14em] text-[#004b9b] font-bold">KP Bandar Mentakab</span>
-            <h1 class="official-name text-base lg:text-lg font-bold leading-snug text-[#0a2a52]" data-i18n="brand_title">Kelab Budaya Korporat</h1>
+            <span class="text-[10px] uppercase tracking-[0.14em] text-sky-300 font-bold">KP Bandar Mentakab</span>
+            <h1 class="official-name text-base lg:text-lg font-bold leading-snug text-white" data-i18n="brand_title">Kelab Budaya Korporat</h1>
           </div>
         </div>
         <button id="btnAdminMobile" class="admin-entry hidden lg:hidden text-xs bg-white hover:bg-[#e8f1fa] text-[#004b9b] px-3 py-1.5 rounded-lg border border-[#004b9b] font-semibold">
@@ -111,7 +112,7 @@
       </nav>
     </div>
 
-    <div class="hidden lg:block p-4 border-t border-[#d3dee9] text-xs text-slate-600 space-y-2">
+    <div class="hidden lg:block p-4 border-t border-white/15 text-xs text-[#c9dcf2] space-y-2">
       <div class="flex items-center justify-between">
         <span data-i18n="year_record">Tahun Rekod:</span>
         <select id="yearSelectDesktop" class="bg-white border-2 border-[#9db9dd] rounded px-2 py-1 text-slate-800">
@@ -119,7 +120,7 @@
           <option value="2028">2028</option>
         </select>
       </div>
-      <p class="text-[11px] text-slate-500"><span data-i18n="treasurer">Bendahari</span>: Dr. Amirah binti Ahmad Zaki</p>
+      <p class="text-[11px] text-[#a9c6e8]"><span data-i18n="treasurer">Bendahari</span>: Dr. Amirah binti Ahmad Zaki</p>
     </div>
   </aside>
 
@@ -215,9 +216,9 @@
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-sm font-bold text-[#0a2a52]" data-i18n="cal_title">Kalendar 2027</h3>
         <div class="flex items-center gap-1.5">
-          <button id="btnCalPrev" type="button" class="w-8 h-8 rounded-lg border border-slate-300 text-slate-600 font-bold hover:bg-[#e8f1fa]">‹</button>
+          <button id="btnCalPrev" type="button" class="w-8 h-8 rounded-lg bg-[#004b9b] border-2 border-[#0a2a52] text-white font-bold hover:bg-[#0a2a52]">‹</button>
           <span id="calMonthTitle" class="text-sm md:text-xl font-bold text-[#0a2a52] min-w-[128px] md:min-w-[180px] text-center">Januari 2027</span>
-          <button id="btnCalNext" type="button" class="w-8 h-8 rounded-lg border border-slate-300 text-slate-600 font-bold hover:bg-[#e8f1fa]">›</button>
+          <button id="btnCalNext" type="button" class="w-8 h-8 rounded-lg bg-[#004b9b] border-2 border-[#0a2a52] text-white font-bold hover:bg-[#0a2a52]">›</button>
         </div>
       </div>
       <div id="calWeekHeader" class="grid grid-cols-7 text-center text-[11px] md:text-sm font-bold text-slate-500 mb-1"></div>
@@ -409,7 +410,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <tr class="bg-[#004b9b] text-white border-b-2 border-[#0a2a52]">
                 <th class="p-2.5" data-i18n="th_name">Nama Penerima</th>
                 <th class="p-2.5" data-i18n="th_month">Bulan</th>
                 <th class="p-2.5" data-i18n="th_amount">Jumlah</th>
@@ -447,7 +448,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <tr class="bg-[#004b9b] text-white border-b-2 border-[#0a2a52]">
                 <th class="p-2.5" data-i18n="th_date">Tarikh</th>
                 <th class="p-2.5" data-i18n="th_type">Jenis</th>
                 <th class="p-2.5" data-i18n="th_category">Kategori</th>
@@ -469,7 +470,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <tr class="bg-[#004b9b] text-white border-b-2 border-[#0a2a52]">
                 <th class="p-2.5" data-i18n="th_name2">Nama</th>
                 <th class="p-2.5" data-i18n="th_position">Jawatan</th>
                 <th class="p-2.5" data-i18n="th_rate">Kadar</th>
@@ -563,7 +564,7 @@
   </div>
 
   <!-- Bottom Nav Telefon -->
-  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-[#9db9dd] flex justify-around py-2 text-[11px] font-medium text-slate-600 z-40">
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-gradient-to-r from-[#dcecfb] via-white to-[#dcecfb] border-t-2 border-[#9db9dd] flex justify-around py-2 text-[11px] font-medium text-slate-600 z-40">
     <button type="button" data-tab-btn="ringkasan" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="nav_summary">Ringkasan</button>
     <button type="button" data-tab-btn="kalendar" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="tab_calendar">Kalendar</button>
     <button type="button" data-tab-btn="bayaran" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="nav_my_payment">Bayaran Saya</button>

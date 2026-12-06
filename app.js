@@ -225,7 +225,7 @@ function switchTab(name) {
       b.classList.toggle('bg-[#004b9b]', active);
       b.classList.toggle('text-white', active);
       b.classList.toggle('shadow-md', active);
-      b.classList.toggle('text-slate-700', !active);
+      b.classList.toggle('text-[#c9dcf2]', !active);
     } else {
       b.classList.toggle('text-[#004b9b]', active);
       b.classList.toggle('font-bold', active);
@@ -328,7 +328,7 @@ function renderCalendar() {
   const y = 2027, m = state.calMonth;
   document.getElementById('calMonthTitle').textContent = `${monthNames()[m - 1]} ${y}`;
   const daysShort = state.lang === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
-  document.getElementById('calWeekHeader').innerHTML = daysShort.map(d => `<span>${d}</span>`).join('');
+  document.getElementById('calWeekHeader').innerHTML = daysShort.map((d, i) => `<span class="${i >= 5 ? 'text-rose-500' : ''}">${d}</span>`).join('');
   const first = new Date(y, m - 1, 1);
   const offset = (first.getDay() + 6) % 7; // minggu bermula Isnin
   const daysInMonth = new Date(y, m, 0).getDate();
@@ -623,7 +623,7 @@ function renderCharts(summary) {
       datasets: [{
         data: values.length ? values : [1],
         backgroundColor: values.length
-          ? ['#0a2a52', '#2f7fd0', '#f59e0b', '#38bdf8', '#ec4899', '#64748b']
+          ? ['#0a2a52', '#2f7fd0', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#38bdf8', '#f43f5e', '#84cc16', '#64748b']
           : ['#e2e8f0']
       }]
     },
@@ -761,7 +761,7 @@ function renderJawatanPerformance(activeStaff, payments, refMonth) {
           <span class="font-bold text-[#0a2a52]">${pct}%</span>
         </div>
         <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-          <div class="bg-blue-700 h-2 rounded-full transition-all" style="width: ${pct}%"></div>
+          <div class="bg-gradient-to-r from-[#004b9b] to-[#38bdf8] h-2.5 rounded-full transition-all" style="width: ${pct}%"></div>
         </div>`;
       container.appendChild(item);
     });
@@ -794,7 +794,7 @@ function renderJawatanPerformance(activeStaff, payments, refMonth) {
           <span class="font-bold text-[#0a2a52]">${pct}%</span>
         </div>
         <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-          <div class="bg-blue-700 h-2 rounded-full transition-all" style="width: ${pct}%"></div>
+          <div class="bg-gradient-to-r from-[#004b9b] to-[#38bdf8] h-2.5 rounded-full transition-all" style="width: ${pct}%"></div>
         </div>
       `;
       container.appendChild(item);
