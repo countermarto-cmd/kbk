@@ -38,9 +38,13 @@
     html.dark .bg-\[\#f4f7fb\] { background-color: #182a44 !important; }
     html.dark .bg-\[\#e8f1fa\], html.dark .bg-\[\#e8f1fa\]\/70, html.dark .bg-\[\#e8f1fa\]\/50 { background-color: #1d3a5f !important; }
     html.dark .border-\[\#d3dee9\], html.dark .border-\[\#bcd3ee\] { border-color: #263c5c !important; }
+    html.dark .border-\[\#9db9dd\] { border-color: #33507c !important; }
+    html.dark .bg-\[\#eef5ff\] { background-color: #1d3a5f !important; }
+    html.dark .bg-sky-50 { background-color: #14324a !important; }
+    html.dark .bg-indigo-50 { background-color: #232038 !important; }
   </style>
 </head>
-<body class="bg-[#f4f7fb] text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-gradient-to-b from-[#dcecfb] via-[#eef4fb] to-[#f4f7fb] text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Banner Status Sambungan -->
   <div id="networkBanner" class="hidden fixed top-0 inset-x-0 z-[70] bg-amber-600 text-white text-center text-xs py-1.5 font-medium" data-i18n="network_banner">
@@ -110,7 +114,7 @@
     <div class="hidden lg:block p-4 border-t border-[#d3dee9] text-xs text-slate-600 space-y-2">
       <div class="flex items-center justify-between">
         <span data-i18n="year_record">Tahun Rekod:</span>
-        <select id="yearSelectDesktop" class="bg-white border border-[#d3dee9] rounded px-2 py-1 text-slate-800">
+        <select id="yearSelectDesktop" class="bg-white border-2 border-[#9db9dd] rounded px-2 py-1 text-slate-800">
           <option value="2027" selected>2027</option>
           <option value="2028">2028</option>
         </select>
@@ -123,7 +127,7 @@
   <main class="flex-1 p-4 lg:p-6 w-full space-y-5 pb-20 lg:pb-8">
     <div id="tab-ringkasan" class="tab-panel space-y-5">
     <!-- Cadangan Install PWA (v4) — hilang selepas dipasang -->
-    <div id="installBanner" class="hidden no-print bg-[#e8f1fa] border border-[#bcd3ee] rounded-xl p-3.5 items-center gap-3">
+    <div id="installBanner" class="hidden no-print bg-[#e8f1fa] border-2 border-[#9db9dd] rounded-xl p-3.5 items-center gap-3">
       <img src="logo.png" alt="Logo Kelab KPM" class="logo-squircle w-10 h-10 p-0.5 flex-shrink-0" />
       <div class="flex-1">
         <p class="text-sm font-bold text-[#0a2a52]" data-i18n="install_title">Pasang Aplikasi Kelab KPM</p>
@@ -133,16 +137,16 @@
       <button id="btnInstallDismiss" type="button" class="text-slate-500 hover:text-slate-700 font-bold px-2 py-2" aria-label="Tutup">✕</button>
     </div>
     <!-- Header Atas & Kad Profil Peribadi -->
-    <header class="bg-white rounded-xl p-4 lg:px-6 card-shadow border border-[#d3dee9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <header class="bg-gradient-to-r from-white via-[#eef5ff] to-[#dcecfb] rounded-xl p-4 lg:px-6 card-shadow border-2 border-[#9db9dd] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
           <h2 class="text-lg lg:text-xl font-bold text-[#0a2a52]" data-i18n="sys_title">Sistem Yuran &amp; Aliran Tunai Kelab</h2>
-          <span id="badgeYear" class="text-xs font-semibold bg-[#e8f1fa] text-[#004b9b] border border-[#bcd3ee] px-2 py-0.5 rounded-full">2027</span>
+          <span id="badgeYear" class="text-xs font-semibold bg-[#e8f1fa] text-[#004b9b] border-2 border-[#9db9dd] px-2 py-0.5 rounded-full">2027</span>
         </div>
         <p class="text-xs text-slate-500 mt-0.5" data-i18n="sys_sub">Paparan ringkasan telus untuk semua ahli &amp; pengesahan bayaran bulanan</p>
       </div>
 
-      <div class="flex items-center justify-between sm:justify-end gap-3 bg-[#f4f7fb] border border-[#d3dee9] rounded-xl px-3.5 py-2">
+      <div class="flex items-center justify-between sm:justify-end gap-3 bg-[#f4f7fb] border-2 border-[#9db9dd] rounded-xl px-3.5 py-2">
         <div>
           <p id="welcomeGreeting" class="text-sm font-bold text-slate-800">Selamat Datang, Tetamu</p>
           <p id="welcomeRole" class="text-xs text-slate-500">Sila tetapkan profil anda</p>
@@ -155,25 +159,25 @@
 
     <!-- Baris 1: 4 Kad KPI Utama -->
     <section id="sectionDashboard" class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-      <div class="bg-white rounded-xl p-4 card-shadow border-l-4 border-[#004b9b]">
+      <div class="bg-[#eef5ff] rounded-xl p-4 card-shadow border-2 border-[#004b9b]">
         <p class="text-xs font-medium text-slate-500" data-i18n="kpi_balance">Baki Semasa Kelab</p>
         <p id="kpiBaki" class="text-xl lg:text-2xl font-extrabold text-[#004b9b] mt-1">RM 0.00</p>
         <p id="kpiBakiAwal" class="text-[11px] text-slate-400 mt-1">Baki permulaan: RM 0.00</p>
       </div>
 
-      <div class="bg-white rounded-xl p-4 card-shadow border-l-4 border-[#2f7fd0]">
+      <div class="bg-sky-50 rounded-xl p-4 card-shadow border-2 border-[#2f7fd0]">
         <p class="text-xs font-medium text-slate-500" data-i18n="kpi_in">Jumlah Kutipan Masuk</p>
         <p id="kpiMasuk" class="text-xl lg:text-2xl font-extrabold text-[#2f7fd0] mt-1">RM 0.00</p>
         <p class="text-[11px] text-slate-400 mt-1" data-i18n="kpi_in_sub">Yuran disahkan &amp; lain-lain</p>
       </div>
 
-      <div class="bg-white rounded-xl p-4 card-shadow border-l-4 border-rose-500">
+      <div class="bg-rose-50 rounded-xl p-4 card-shadow border-2 border-rose-500">
         <p class="text-xs font-medium text-slate-500" data-i18n="kpi_out">Jumlah Perbelanjaan Keluar</p>
         <p id="kpiKeluar" class="text-xl lg:text-2xl font-extrabold text-rose-600 mt-1">RM 0.00</p>
         <p class="text-[11px] text-slate-400 mt-1" data-i18n="kpi_out_sub">Jamuan, pertandingan &amp; aktiviti</p>
       </div>
 
-      <div class="bg-white rounded-xl p-4 card-shadow border-l-4 border-[#0a2a52]">
+      <div class="bg-indigo-50 rounded-xl p-4 card-shadow border-2 border-[#0a2a52]">
         <p class="text-xs font-medium text-slate-500" data-i18n="kpi_compliance">Pematuhan Bulan Semasa</p>
         <p id="kpiPematuhan" class="text-xl lg:text-2xl font-extrabold text-[#0a2a52] mt-1">0%</p>
         <p id="kpiPematuhanSub" class="text-[11px] text-slate-400 mt-1">0 / 63 staf aktif lunas</p>
@@ -182,7 +186,7 @@
 
     <!-- Baris 2: 2 Panel Graf Utama -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9]">
+      <div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd]">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-bold text-[#0a2a52]" data-i18n="chart_cashflow">Aliran Tunai Bulanan (Masuk vs Keluar)</h3>
           <span id="unjuranBakiBadge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Unjuran Akhir Tahun: RM 0</span>
@@ -192,7 +196,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9]">
+      <div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd]">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-bold text-[#0a2a52]" data-i18n="chart_expense">Pecahan Perbelanjaan Keluar</h3>
           <span class="text-[11px] text-slate-400" data-i18n="chart_expense_sub">Ringkasan kategori sahaja</span>
@@ -207,17 +211,17 @@
 
     <div id="tab-kalendar" class="tab-panel hidden space-y-5">
     <!-- Kalendar 2027 (v4): cuti umum Pahang, cuti sekolah KPM & hari jadi ahli -->
-    <section class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9]">
+    <section class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd]">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-sm font-bold text-[#0a2a52]" data-i18n="cal_title">Kalendar 2027</h3>
         <div class="flex items-center gap-1.5">
           <button id="btnCalPrev" type="button" class="w-8 h-8 rounded-lg border border-slate-300 text-slate-600 font-bold hover:bg-[#e8f1fa]">‹</button>
-          <span id="calMonthTitle" class="text-sm font-bold text-[#0a2a52] min-w-[128px] text-center">Januari 2027</span>
+          <span id="calMonthTitle" class="text-sm md:text-xl font-bold text-[#0a2a52] min-w-[128px] md:min-w-[180px] text-center">Januari 2027</span>
           <button id="btnCalNext" type="button" class="w-8 h-8 rounded-lg border border-slate-300 text-slate-600 font-bold hover:bg-[#e8f1fa]">›</button>
         </div>
       </div>
-      <div id="calWeekHeader" class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500 mb-1"></div>
-      <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
+      <div id="calWeekHeader" class="grid grid-cols-7 text-center text-[11px] md:text-sm font-bold text-slate-500 mb-1"></div>
+      <div id="calGrid" class="grid grid-cols-7 gap-1 md:gap-1.5"></div>
       <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 text-[11px] text-slate-600">
         <span class="flex items-center"><span class="inline-block w-3 h-3 rounded bg-rose-200 mr-1.5"></span><span data-i18n="cal_umum">Cuti Umum</span></span>
         <span class="flex items-center"><span class="inline-block w-3 h-3 rounded bg-amber-200 mr-1.5"></span><span data-i18n="cal_sekolah">Cuti Sekolah</span></span>
@@ -225,31 +229,31 @@
         <span class="flex items-center"><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#004b9b] mr-1.5"></span><span data-i18n="cal_jadi">Hari Jadi</span></span>
         <span class="flex items-center"><span class="inline-block w-3 h-3 rounded bg-emerald-300 mr-1.5"></span><span data-i18n="cal_gaji">Hari Gaji</span></span>
       </div>
-      <div id="calDetail" class="hidden mt-3 text-xs bg-[#f4f7fb] border border-[#d3dee9] rounded-lg p-3"></div>
+      <div id="calDetail" class="hidden mt-3 text-xs bg-[#f4f7fb] border-2 border-[#9db9dd] rounded-lg p-3"></div>
       <p class="text-[10px] text-slate-400 mt-3" data-i18n="cal_note">Cuti umum: jadual rasmi BKPP bagi Pahang 2027. Cuti sekolah: Kalendar Akademik KPM 2027, Kumpulan B (termasuk cuti tambahan perayaan). Hari gaji: jadual pembayaran emolumen SPANM Bil. 5/2026. Tarikh hari kelepasan Islam tertakluk kepada penglihatan anak bulan.</p>
     </section>
 
-<div id="sectionHariLahir" class="hidden bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9]">
+<div id="sectionHariLahir" class="hidden bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd]">
         <h3 class="text-sm font-bold text-[#0a2a52] border-b border-slate-100 pb-2 mb-3" data-i18n="birthday_title">Sambutan Hari Lahir Bulan Ini</h3>
         <div id="birthdayList" class="space-y-2 text-xs"></div>
       </div>
     </div>
 
     <div id="tab-bayaran" class="tab-panel hidden">
-<div id="sectionBayaran" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9] space-y-4">
+<div id="sectionBayaran" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd] space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-sm font-bold text-[#0a2a52]"><span data-i18n="fee_title">Status Yuran &amp; Rekod Bayaran</span> (2027)</h3>
             <p id="subInfoPembayar" class="text-xs text-slate-500">Pilih kotak bulan di bawah untuk menanda bayaran</p>
           </div>
 
-          <label class="no-print inline-flex items-center gap-2 cursor-pointer bg-[#f4f7fb] border border-[#d3dee9] px-3 py-1.5 rounded-lg text-xs font-medium">
+          <label class="no-print inline-flex items-center gap-2 cursor-pointer bg-[#f4f7fb] border-2 border-[#9db9dd] px-3 py-1.5 rounded-lg text-xs font-medium">
             <input type="checkbox" id="togglePayForOther" class="rounded text-[#004b9b] focus:ring-[#004b9b]" />
             <span data-i18n="pay_other_label">Bayar bagi pihak rakan lain</span>
           </label>
         </div>
 
-        <div id="otherStaffSelectorBox" class="hidden bg-[#e8f1fa]/70 border border-[#bcd3ee] rounded-xl p-3 space-y-2.5">
+        <div id="otherStaffSelectorBox" class="hidden bg-[#e8f1fa]/70 border-2 border-[#9db9dd] rounded-xl p-3 space-y-2.5">
           <p class="text-xs font-semibold text-[#0a2a52]" data-i18n="other_mode_title">Mod Bayaran Bagi Pihak Rakan Sejawat</p>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="step1_grade">Langkah 1 — Pilih Kumpulan Gred</label>
@@ -276,7 +280,7 @@
           <div id="pendingUserList" class="space-y-1.5 text-xs"></div>
         </div>
 
-        <div class="no-print bg-[#f4f7fb] border border-[#d3dee9] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="no-print bg-[#f4f7fb] border-2 border-[#9db9dd] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p class="text-xs text-slate-500"><span data-i18n="months_selected">Bulan Dipilih</span>: <strong id="selectedMonthsText" class="text-slate-800">Tiada</strong></p>
             <p class="text-base font-extrabold text-[#0a2a52] mt-0.5"><span data-i18n="total_payment">Jumlah Bayaran</span>: <span id="selectedTotalAmount">RM 0.00</span></p>
@@ -291,7 +295,7 @@
           </div>
         </div>
 
-        <div id="qrAndWhatsappBox" class="hidden border border-[#bcd3ee] bg-[#e8f1fa]/50 rounded-xl p-4 space-y-3">
+        <div id="qrAndWhatsappBox" class="hidden border-2 border-[#9db9dd] bg-[#e8f1fa]/50 rounded-xl p-4 space-y-3">
           <div class="flex flex-col sm:flex-row items-center gap-4">
             <div id="qrImageContainer" class="w-36 h-36 bg-white border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden p-1.5 text-center text-[11px] text-slate-400">
               Imej QR belum dimuat naik oleh Bendahari
@@ -317,7 +321,7 @@
     </div>
 
     <div id="tab-prestasi" class="tab-panel hidden">
-<div id="sectionPrestasi" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9] flex flex-col justify-between">
+<div id="sectionPrestasi" class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd] flex flex-col justify-between">
         <div>
           <div class="border-b border-slate-100 pb-3 mb-3">
             <h3 class="text-sm font-bold text-[#0a2a52]" data-i18n="perf_title">Prestasi Kutipan Mengikut Jawatan</h3>
@@ -342,15 +346,15 @@
       <div id="pengumumanList" class="space-y-3"></div>
     </section>
 
-<div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9]">
+<div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd]">
         <h3 class="text-sm font-bold text-[#0a2a52] border-b border-slate-100 pb-2 mb-3" data-i18n="ajk_title">Jawatankuasa Kelab (AJK)</h3>
         <div id="ajkList" class="space-y-2.5 text-xs"></div>
       </div>
-      <div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9]">
+      <div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd]">
         <h3 class="text-sm font-bold text-[#0a2a52] border-b border-slate-100 pb-2 mb-3" data-i18n="ajk_chart_title">Carta Organisasi 2027–2029</h3>
-        <img src="carta-ajk.jpg" alt="Carta Organisasi Jawatankuasa Kelab Budaya Korporat 2027–2029" class="w-full max-w-xl mx-auto rounded-lg border border-[#d3dee9]" loading="lazy" />
+        <img src="carta-ajk.jpg" alt="Carta Organisasi Jawatankuasa Kelab Budaya Korporat 2027–2029" class="w-full max-w-xl mx-auto rounded-lg border-2 border-[#9db9dd]" loading="lazy" />
       </div>
-<div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border border-[#d3dee9]">
+<div class="bg-white rounded-xl p-4 lg:p-5 card-shadow border-2 border-[#9db9dd]">
         <h3 class="text-sm font-bold text-[#0a2a52] border-b border-slate-100 pb-2 mb-1" data-i18n="sugg_title">Peti Cadangan</h3>
         <p class="text-[11px] text-slate-500 mb-3" data-i18n="sugg_note">Cadangan dihantar tanpa nama. Nama anda tidak direkodkan.</p>
         <div class="space-y-2 text-xs">
@@ -518,7 +522,7 @@
           <button id="btnGenerateReport" type="button" class="bg-[#004b9b] hover:bg-[#0a2a52] text-white font-bold px-4 py-2 rounded-lg" data-i18n="report_generate">Jana Laporan</button>
           <button id="btnPrintReport" type="button" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg" data-i18n="report_print">Cetak / PDF</button>
         </div>
-        <div id="laporanPreview" class="border border-[#d3dee9] rounded-xl p-4 text-xs overflow-x-auto"></div>
+        <div id="laporanPreview" class="border-2 border-[#9db9dd] rounded-xl p-4 text-xs overflow-x-auto"></div>
       </div>
 
       <div id="tabPengumuman" class="admin-tab-content hidden space-y-4">
@@ -559,7 +563,7 @@
   </div>
 
   <!-- Bottom Nav Telefon -->
-  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 text-[11px] font-medium text-slate-600 z-40">
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-[#9db9dd] flex justify-around py-2 text-[11px] font-medium text-slate-600 z-40">
     <button type="button" data-tab-btn="ringkasan" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="nav_summary">Ringkasan</button>
     <button type="button" data-tab-btn="kalendar" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="tab_calendar">Kalendar</button>
     <button type="button" data-tab-btn="bayaran" class="tab-btn-m flex flex-col items-center px-2 py-0.5" data-i18n="nav_my_payment">Bayaran Saya</button>
@@ -625,7 +629,7 @@
 
   <!-- MODAL LOG MASUK BENDAHARI (PIN) — reka bentuk rasmi -->
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-[#0a2a52]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden text-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden text-xs border-2 border-[#004b9b]">
       <div class="bg-[#004b9b] text-white px-5 py-4 flex items-center gap-3">
         <img src="logo.png" alt="Logo Kelab KPM" class="logo-squircle w-11 h-11 p-1 flex-shrink-0" />
         <div>

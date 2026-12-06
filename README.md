@@ -74,3 +74,9 @@ Pakej ini mengandungi kod penuh untuk sistem bayaran bulanan dan aliran tunai ke
 - Ejaan "Dr Noraisyah binti Kamarulzaman" (sebelum ini "Noraisyiah") dibetulkan dalam seed dan pada rekod sedia ada (staf STF015 & AJK Naib Pengerusi) apabila setupDatabase() dijalankan semula.
 - Kalendar: Hari Gaji 2027 (jadual emolumen SPANM Bil. 5/2026) ditanda hijau dengan label "RM" dan disenaraikan dalam perincian tarikh; keutamaan warna Hari Gaji mengatasi Cuti Sekolah apabila bertembung (cth. 20 Dis).
 - Sel kalendar kini berborder lebih jelas (border-2) dengan warna mengikut jenis cuti.
+
+## Kemas Kini v4.4 (6 Disember 2026)
+- Paparan lebih berwarna: kad statistik kini berlatar warna lembut (biru muda, sky, rose, indigo) dengan border tebal berwarna, header bergradasi biru muda, latar halaman bergradasi.
+- Border diperbanyak & ditebalkan di seluruh app: kad utama border-2 biru (#9db9dd), kotak bulan Status Yuran border-2, baris senarai admin border-2, modal log masuk border biru, bar navigasi bawah border atas tebal.
+- Kalendar versi PC: tulisan lebih besar dan tebal (md:text-base, font-bold), tajuk bulan lebih besar, nombor hujung minggu (Sabtu & Ahad) berwarna merah.
+- Tiada perubahan Code.gs dalam v4.4 (sama seperti v4.3).

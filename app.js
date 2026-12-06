@@ -224,6 +224,7 @@ function switchTab(name) {
     if (b.classList.contains('tab-btn')) {
       b.classList.toggle('bg-[#004b9b]', active);
       b.classList.toggle('text-white', active);
+      b.classList.toggle('shadow-md', active);
       b.classList.toggle('text-slate-700', !active);
     } else {
       b.classList.toggle('text-[#004b9b]', active);
@@ -340,14 +341,16 @@ function renderCalendar() {
     const sekolah = !!calSekolahFor(iso);
     const gaji = !!GAJI_2027[iso];
     const lahir = calBirthdaysFor(iso).length > 0;
+    const dow = new Date(state.year, state.calMonth - 1, d).getDay();
     let cls = 'bg-white hover:bg-[#e8f1fa] text-slate-700 border-2 border-slate-300';
+    if (dow === 0 || dow === 6) cls = 'bg-white hover:bg-[#e8f1fa] text-rose-500 font-semibold border-2 border-slate-300';
     if (umum && sekolah) cls = 'bg-purple-100 hover:bg-purple-200 text-purple-900 font-semibold border-2 border-purple-400';
     else if (umum) cls = 'bg-rose-100 hover:bg-rose-200 text-rose-900 font-semibold border-2 border-rose-400';
     else if (gaji) cls = 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold border-2 border-emerald-500';
     else if (sekolah) cls = 'bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold border-2 border-amber-400';
     if (iso === todayIso) cls += ' ring-2 ring-[#004b9b]';
     if (iso === state.calSelected) cls += ' outline outline-2 outline-[#0a2a52]';
-    cells += `<button type="button" data-cal-date="${iso}" class="relative rounded-lg py-1.5 text-xs ${cls}">${d}${gaji ? '<span class="block text-[8px] font-bold text-emerald-600 leading-tight">RM</span>' : ''}${lahir ? '<span class="block mx-auto mt-0.5 w-1.5 h-1.5 rounded-full bg-[#004b9b]"></span>' : ''}</button>`;
+    cells += `<button type="button" data-cal-date="${iso}" class="relative rounded-lg py-1.5 md:py-2.5 text-xs md:text-base md:font-bold ${cls}">${d}${gaji ? '<span class="block text-[8px] md:text-[10px] font-bold text-emerald-600 leading-tight">RM</span>' : ''}${lahir ? '<span class="block mx-auto mt-0.5 w-1.5 h-1.5 rounded-full bg-[#004b9b]"></span>' : ''}</button>`;
   }
   grid.innerHTML = cells;
   grid.querySelectorAll('[data-cal-date]').forEach(b => b.addEventListener('click', () => {
@@ -686,7 +689,7 @@ function renderMonthsAndPayment() {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `p-2.5 rounded-xl border text-left transition ${cardClass}`;
+    btn.className = `p-2.5 rounded-xl border-2 text-left transition ${cardClass}`;
     btn.innerHTML = `
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold">${monthNames()[m - 1]}</span>
@@ -1468,7 +1471,7 @@ function renderArrears() {
     const phone = normalizePhone(x.telefon);
     const msg = `Assalamualaikum ${x.nama}, peringatan mesra daripada Kelab Budaya Korporat KP Bandar Mentakab: bayaran yuran bagi bulan ${MONTHS_MY[refMonth - 1]} ${state.year} sebanyak RM${x.kadar} masih belum direkodkan. Mohon jasa baik membuat bayaran dan menghantar resit. Terima kasih.`;
     const row = document.createElement('div');
-    row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2';
     row.innerHTML = `
       <div>
         <p class="font-semibold text-slate-700">${escHtml(x.nama)}</p>
@@ -1550,7 +1553,7 @@ function renderAdminPengumuman() {
   list.innerHTML = items.length ? '' : '<p class="text-slate-400">—</p>';
   items.forEach(a => {
     const row = document.createElement('div');
-    row.className = 'flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.className = 'flex items-start justify-between gap-2 bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2';
     row.innerHTML = `<div><p class="font-bold text-slate-700">${escHtml(a.tajuk)} <span class="font-normal text-slate-400">(${escHtml(a.tarikh)})</span></p><p class="text-slate-500 whitespace-pre-line">${escHtml(a.kandungan)}</p></div>`;
     const del = document.createElement('button');
     del.className = 'text-rose-600 hover:underline font-semibold flex-shrink-0';
@@ -1582,7 +1585,7 @@ function renderAdminAjk() {
   list.innerHTML = items.length ? '' : '<p class="text-slate-400">—</p>';
   items.forEach(a => {
     const row = document.createElement('div');
-    row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.className = 'flex items-center justify-between gap-2 bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2';
     row.innerHTML = `<p><span class="font-bold text-[#004b9b]">${escHtml(a.peranan)}</span> — <span class="font-semibold text-slate-700">${escHtml(a.nama)}</span> <span class="text-slate-400">${escHtml(a.telefon || '')}</span></p>`;
     const actions = document.createElement('div');
     actions.className = 'flex gap-2 flex-shrink-0';
@@ -1627,7 +1630,7 @@ function renderAdminCadangan() {
   list.innerHTML = items.length ? '' : '<p class="text-slate-400">—</p>';
   items.forEach(c => {
     const row = document.createElement('div');
-    row.className = 'flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.className = 'flex items-start justify-between gap-2 bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2';
     row.innerHTML = `<div><p class="font-bold text-slate-700">${escHtml(c.kategori)} <span class="font-normal text-slate-400">(${escHtml(c.tarikh)})</span></p><p class="text-slate-600 whitespace-pre-line">${escHtml(c.mesej)}</p></div>`;
     const del = document.createElement('button');
     del.className = 'text-rose-600 hover:underline font-semibold flex-shrink-0';
