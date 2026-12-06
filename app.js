@@ -1,35 +1,213 @@
-const GAS_API_URL = 'TAMPAL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI';
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxEZTSUerKumklcZDsPvLeZC1tBGc1qzPVVoA88CpbAP_ucY8TL4nvnvcLBIBY5AVPItQ/exec';
 
 const MONTHS_MY = [
   'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
   'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
 ];
 
-const GAS_CONFIGURED = !GAS_API_URL.includes('TAMPAL_URL');
+const MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
 
-function esc(v) {
-  return String(v == null ? '' : v)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const I18N = {
+  ms: {
+    network_banner: 'Tiada sambungan internet atau pelayan perlahan. Semak sambungan sebelum menghantar rekod.',
+    ministry: 'Kementerian Kesihatan Malaysia', clinic_line: 'Klinik Pergigian Bandar Mentakab, Pahang',
+    clinic_name: 'Klinik Pergigian Bandar Mentakab', brand_title: 'Kelab Budaya Korporat',
+    nav_dashboard: 'Dashboard Utama', nav_payment: 'Akaun & Bayaran Saya', nav_performance: 'Prestasi Mengikut Jawatan',
+    nav_admin: 'Log Masuk Bendahari / Admin', year_record: 'Tahun Rekod:', treasurer: 'Bendahari',
+    sys_title: 'Sistem Yuran & Aliran Tunai Kelab', sys_sub: 'Paparan ringkasan telus untuk semua ahli & pengesahan bayaran bulanan',
+    change_profile: 'Tukar Profil', welcome_guest: 'Selamat Datang, Tetamu', welcome_prefix: 'Selamat Datang', set_profile: 'Sila tetapkan profil anda',
+    kpi_balance: 'Baki Semasa Kelab', opening_balance: 'Baki permulaan', kpi_in: 'Jumlah Kutipan Masuk', kpi_in_sub: 'Yuran disahkan & lain-lain',
+    kpi_out: 'Jumlah Perbelanjaan Keluar', kpi_out_sub: 'Jamuan, pertandingan & aktiviti', kpi_compliance: 'Pematuhan Bulan Semasa',
+    compliance_sub: 'staf aktif lunas', projection: 'Unjuran Akhir Tahun',
+    chart_cashflow: 'Aliran Tunai Bulanan (Masuk vs Keluar)', chart_expense: 'Pecahan Perbelanjaan Keluar', chart_expense_sub: 'Ringkasan kategori sahaja',
+    chart_in: 'Masuk (RM)', chart_out: 'Keluar (RM)', chart_no_expense: 'Tiada Perbelanjaan',
+    fee_title: 'Status Yuran & Rekod Bayaran', fee_sub_default: 'Pilih kotak bulan di bawah untuk menanda bayaran',
+    personal_account: 'Akaun peribadi', paying_for: 'Membayar untuk',
+    pay_other_label: 'Bayar bagi pihak rakan lain', other_mode_title: 'Mod Bayaran Bagi Pihak Rakan Sejawat',
+    step1_grade: 'Langkah 1 — Pilih Kumpulan Gred', step2_name: 'Langkah 2 — Pilih Nama Anda', step2_name_other: 'Langkah 2 — Pilih Nama',
+    search_name_ph: 'Cari nama rakan...', search_your_name_ph: 'Taip nama anda...',
+    grade_label: 'Gred', grade_9plus: 'Gred 9 ke atas', grade_all: 'atau tunjukkan semua gred', grade_all_option: 'Semua Kumpulan Gred',
+    grade_prompt: 'Pilih kumpulan gred dahulu', grade_prompt_name: '— Pilih nama anda —', grade_first_ph: '— Pilih gred dahulu —',
+    legend_paid: 'Disahkan', legend_pending: 'Menunggu Semakan', legend_overdue: 'Tertunggak', legend_exempt: 'Belum Tiba / Dikecualikan',
+    status_paid: 'Disahkan', status_pending: 'Menunggu Semakan', status_overdue: 'Tertunggak', status_unpaid: 'Belum Bayar',
+    status_exempt: 'Dikecualikan', status_inactive: 'Tidak Aktif', selected_to_pay: 'Dipilih untuk bayar',
+    pending_review_title: 'Rekod Menunggu Semakan Bendahari:', months_selected: 'Bulan Dipilih', total_payment: 'Jumlah Bayaran',
+    show_qr: 'Papar Kod QR', submit_payment: 'Rekod & Hantar WhatsApp', saving: 'Menyimpan...',
+    qr_title: 'Hantar Bukti Resit ke Bendahari', qr_empty: 'Imej QR belum dimuat naik oleh Bendahari',
+    whatsapp_btn: 'Buka WhatsApp Bendahari', copy_btn: 'Salin Teks Mesej', download_qr: 'Muat Turun QR', copied: 'Teks mesej WhatsApp telah disalin.',
+    perf_title: 'Prestasi Kutipan Mengikut Jawatan', perf_sub: 'Peratusan lunas sehingga bulan rujukan semasa (gabungan semua staf aktif)',
+    perf_note: '* Rekod individu tidak dipaparkan secara umum bagi menjaga privasi ahli.',
+    admin_badge: 'Mod Bendahari / Pentadbir', admin_title: 'Pengurusan Kewangan & Pengesahan',
+    export_csv: 'Eksport CSV', print_pdf: 'Cetak PDF', admin_logout: 'Keluar Admin',
+    tab_review: 'Semakan Bayaran', tab_flow: 'Duit Keluar & Masuk', tab_members: 'Senarai Ahli (66)', tab_settings: 'Tetapan & QR',
+    admin_search_payment_ph: 'Cari nama pembayar atau bulan...', admin_search_staff_ph: 'Cari nama atau jawatan...',
+    th_name: 'Nama Penerima', th_name2: 'Nama', th_month: 'Bulan', th_amount: 'Jumlah', th_paidby: 'Dibayar Oleh',
+    th_status: 'Status', th_action: 'Tindakan', th_date: 'Tarikh', th_type: 'Jenis', th_category: 'Kategori',
+    th_item: 'Perkara', th_delete: 'Padam', th_position: 'Jawatan', th_rate: 'Kadar', th_edit: 'Ubah',
+    flow_item_ph: 'Perkara (cth: Jamuan Raya)', add_member: '+ Tambah Ahli Baharu', save_btn: 'Simpan',
+    set_opening: 'Baki Permulaan Kelab (RM)', set_pin: 'Tukar PIN Admin (Kosongkan jika kekal)', set_pin_ph: 'Minimum 4 aksara',
+    set_qr: 'Muat Naik / Tukar Imej Kod QR Kelab', save_settings: 'Simpan Tetapan',
+    nav_summary: 'Ringkasan', nav_my_payment: 'Bayaran Saya', nav_perf_short: 'Prestasi',
+    login_title: 'Log Masuk Ahli', official_system: 'Sistem Rasmi Kelab',
+    login_sub: 'Pilih kumpulan gred anda, kemudian pilih nama. Pilihan disimpan pada peranti ini sahaja.',
+    cancel: 'Batal', enter_btn: 'Masuk', pin_title: 'Log Masuk Bendahari',
+    pin_sub: 'Masukkan PIN Admin untuk mengesahkan bayaran & mengurus aliran tunai.', pin_ph: 'Masukkan PIN',
+    field_fullname: 'Nama Penuh', field_exempt: 'Bulan Dikecualikan (cth: 6,7)',
+    choose_profile_first: 'Sila tetapkan profil anda terlebih dahulu.', choose_name_alert: 'Sila pilih nama anda.',
+    none: 'Tiada', cancel_btn: 'Batal', cancel_confirm: 'Batalkan rekod bayaran yang masih menunggu semakan ini?',
+    server_error: 'Gagal berhubung dengan pelayan. Sila cuba lagi.',
+    ann_title: 'Pengumuman Kelab', birthday_title: 'Sambutan Hari Lahir Bulan Ini', ajk_title: 'Jawatankuasa Kelab (AJK)',
+    ajk_empty: 'Senarai AJK belum diisi oleh Admin.', sugg_title: 'Peti Cadangan',
+    sugg_note: 'Cadangan dihantar tanpa nama. Nama anda tidak direkodkan.', sugg_ph: 'Tulis cadangan anda di sini...',
+    sugg_send: 'Hantar Cadangan', sugg_admin_note: 'Cadangan diterima tanpa nama penghantar.',
+    perf_by_position: 'Mengikut Jawatan', perf_by_grade: 'Mengikut Gred', grade_band: 'Kumpulan Gred',
+    tab_arrears: 'Tunggakan & Peringatan', tab_report: 'Laporan Suku Tahun', tab_ann: 'Pengumuman', tab_ajk: 'AJK', tab_sugg: 'Cadangan Ahli',
+    arrears_intro: 'Senarai ahli aktif yang belum disahkan bayaran bagi bulan rujukan',
+    arrears_note: 'Klik WhatsApp untuk hantar peringatan mesra (nombor telefon diisi melalui tab Senarai Ahli > Edit).',
+    arrears_none: 'Tiada tunggakan. Semua ahli aktif telah lunas bagi bulan ini.', no_phone: 'Tiada nombor telefon', remind_btn: 'WhatsApp Peringatan',
+    report_quarter: 'Suku Tahun', report_generate: 'Jana Laporan', report_print: 'Cetak / PDF',
+    ann_title_ph: 'Tajuk pengumuman', ann_body_ph: 'Kandungan pengumuman...', ann_publish: 'Terbitkan Pengumuman',
+    field_phone: 'No. Telefon / WhatsApp', field_phone_ph: 'No. WhatsApp (6012...)', field_dob: 'Tarikh Lahir',
+    delete_btn: 'Padam', edit_btn: 'Edit'
+  },
+  en: {
+    network_banner: 'No internet connection or the server is slow. Check your connection before submitting records.',
+    ministry: 'Ministry of Health Malaysia', clinic_line: 'Bandar Mentakab Dental Clinic, Pahang',
+    clinic_name: 'Bandar Mentakab Dental Clinic', brand_title: 'Corporate Culture Club',
+    nav_dashboard: 'Main Dashboard', nav_payment: 'My Account & Payments', nav_performance: 'Performance by Position',
+    nav_admin: 'Treasurer / Admin Login', year_record: 'Record Year:', treasurer: 'Treasurer',
+    sys_title: 'Club Fees & Cash Flow System', sys_sub: 'Transparent summary for all members & monthly payment confirmation',
+    change_profile: 'Change Profile', welcome_guest: 'Welcome, Guest', welcome_prefix: 'Welcome', set_profile: 'Please set your profile',
+    kpi_balance: 'Current Club Balance', opening_balance: 'Opening balance', kpi_in: 'Total Collections In', kpi_in_sub: 'Confirmed fees & others',
+    kpi_out: 'Total Expenses Out', kpi_out_sub: 'Banquets, competitions & activities', kpi_compliance: 'Current Month Compliance',
+    compliance_sub: 'active staff settled', projection: 'Year-End Projection',
+    chart_cashflow: 'Monthly Cash Flow (In vs Out)', chart_expense: 'Expense Breakdown', chart_expense_sub: 'Category summary only',
+    chart_in: 'In (RM)', chart_out: 'Out (RM)', chart_no_expense: 'No Expenses',
+    fee_title: 'Fee Status & Payment Records', fee_sub_default: 'Select a month box below to mark a payment',
+    personal_account: 'Personal account', paying_for: 'Paying for',
+    pay_other_label: 'Pay on behalf of a colleague', other_mode_title: 'Paying on Behalf of a Colleague',
+    step1_grade: 'Step 1 — Select Grade Group', step2_name: 'Step 2 — Select Your Name', step2_name_other: 'Step 2 — Select Name',
+    search_name_ph: 'Search colleague name...', search_your_name_ph: 'Type your name...',
+    grade_label: 'Grade', grade_9plus: 'Grade 9 & above', grade_all: 'or show all grades', grade_all_option: 'All Grade Groups',
+    grade_prompt: 'Select a grade group first', grade_prompt_name: '— Select your name —', grade_first_ph: '— Select grade first —',
+    legend_paid: 'Confirmed', legend_pending: 'Pending Review', legend_overdue: 'Overdue', legend_exempt: 'Not Due / Exempted',
+    status_paid: 'Confirmed', status_pending: 'Pending Review', status_overdue: 'Overdue', status_unpaid: 'Unpaid',
+    status_exempt: 'Exempted', status_inactive: 'Inactive', selected_to_pay: 'Selected for payment',
+    pending_review_title: 'Records Pending Treasurer Review:', months_selected: 'Selected Months', total_payment: 'Total Payment',
+    show_qr: 'Show QR Code', submit_payment: 'Record & Send WhatsApp', saving: 'Saving...',
+    qr_title: 'Send Receipt Proof to the Treasurer', qr_empty: 'QR image has not been uploaded by the Treasurer yet',
+    whatsapp_btn: 'Open Treasurer WhatsApp', copy_btn: 'Copy Message Text', download_qr: 'Download QR', copied: 'WhatsApp message text copied.',
+    perf_title: 'Collection Performance by Position', perf_sub: 'Percentage settled up to the current reference month (all active staff combined)',
+    perf_note: '* Individual records are not displayed publicly to protect member privacy.',
+    admin_badge: 'Treasurer / Admin Mode', admin_title: 'Financial Management & Confirmation',
+    export_csv: 'Export CSV', print_pdf: 'Print PDF', admin_logout: 'Admin Logout',
+    tab_review: 'Payment Review', tab_flow: 'Cash In & Out', tab_members: 'Member List (66)', tab_settings: 'Settings & QR',
+    admin_search_payment_ph: 'Search payer name or month...', admin_search_staff_ph: 'Search name or position...',
+    th_name: 'Recipient Name', th_name2: 'Name', th_month: 'Month', th_amount: 'Amount', th_paidby: 'Paid By',
+    th_status: 'Status', th_action: 'Action', th_date: 'Date', th_type: 'Type', th_category: 'Category',
+    th_item: 'Item', th_delete: 'Delete', th_position: 'Position', th_rate: 'Rate', th_edit: 'Edit',
+    flow_item_ph: 'Item (e.g. Raya Banquet)', add_member: '+ Add New Member', save_btn: 'Save',
+    set_opening: 'Club Opening Balance (RM)', set_pin: 'Change Admin PIN (Leave blank to keep)', set_pin_ph: 'Minimum 4 characters',
+    set_qr: 'Upload / Change Club QR Code Image', save_settings: 'Save Settings',
+    nav_summary: 'Summary', nav_my_payment: 'My Payments', nav_perf_short: 'Performance',
+    login_title: 'Member Login', official_system: 'Official Club System',
+    login_sub: 'Select your grade group, then select your name. Your choice is stored on this device only.',
+    cancel: 'Cancel', enter_btn: 'Login', pin_title: 'Treasurer Login',
+    pin_sub: 'Enter the Admin PIN to confirm payments & manage cash flow.', pin_ph: 'Enter PIN',
+    field_fullname: 'Full Name', field_exempt: 'Exempted Months (e.g. 6,7)',
+    choose_profile_first: 'Please set your profile first.', choose_name_alert: 'Please select your name.',
+    none: 'None', cancel_btn: 'Cancel', cancel_confirm: 'Cancel this payment record that is still pending review?',
+    server_error: 'Failed to contact the server. Please try again.',
+    ann_title: 'Club Announcements', birthday_title: 'Birthday Celebrations This Month', ajk_title: 'Club Committee (AJK)',
+    ajk_empty: 'The committee list has not been filled in by Admin yet.', sugg_title: 'Suggestion Box',
+    sugg_note: 'Suggestions are sent anonymously. Your name is not recorded.', sugg_ph: 'Write your suggestion here...',
+    sugg_send: 'Send Suggestion', sugg_admin_note: 'Suggestions are received without the sender name.',
+    perf_by_position: 'By Position', perf_by_grade: 'By Grade', grade_band: 'Grade Group',
+    tab_arrears: 'Arrears & Reminders', tab_report: 'Quarterly Report', tab_ann: 'Announcements', tab_ajk: 'Committee', tab_sugg: 'Member Suggestions',
+    arrears_intro: 'List of active members whose payment has not been confirmed for the reference month',
+    arrears_note: 'Click WhatsApp to send a friendly reminder (phone numbers are filled in via Member List tab > Edit).',
+    arrears_none: 'No arrears. All active members have settled for this month.', no_phone: 'No phone number', remind_btn: 'WhatsApp Reminder',
+    report_quarter: 'Quarter', report_generate: 'Generate Report', report_print: 'Print / PDF',
+    ann_title_ph: 'Announcement title', ann_body_ph: 'Announcement content...', ann_publish: 'Publish Announcement',
+    field_phone: 'Phone / WhatsApp No.', field_phone_ph: 'WhatsApp No. (6012...)', field_dob: 'Date of Birth',
+    delete_btn: 'Delete', edit_btn: 'Edit'
+  }
+};
+
+function monthNames() { return state.lang === 'en' ? MONTHS_EN : MONTHS_MY; }
+function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ms[key] || key; }
+
+/* Kumpulan gred: 1-4 sekali, 5-8 sekali, 9 ke atas sekali.
+   Gred dibaca daripada kod jawatan (cth UG14, U7, W5, N2, H1).
+   Jawatan tanpa nombor gred dipadankan mengikut skim jawatan. */
+// Paparan jawatan tanpa kod gred (cth "Pegawai Pergigian UG9" -> "Pegawai Pergigian")
+function jawatanTanpaGred(j) {
+  const cleaned = String(j || '')
+    .replace(/\b(UG|UD|U|W|N|H|DG|NP|JA|J)\d{1,2}\b/g, '')
+    .replace(/\bYM\b/g, '')
+    .replace(/\bDaerah\b/g, '')
+    .replace(/\(\s*TBK[^)]*\)/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s\-–]+$/, '')
+    .trim();
+  return cleaned || String(j || '');
 }
 
-function hideSplash() {
-  const el = document.getElementById('splash');
-  if (!el) return;
-  el.classList.add('hide');
-  setTimeout(() => el.remove(), 400);
+function getGradeBand(staffObj) {
+  const j = String((staffObj && staffObj.jawatan) || '');
+  const m = j.match(/(?:UG|UA|U|W|N|H)\s*(\d{1,2})/i);
+  if (m) {
+    const n = parseInt(m[1], 10);
+    if (n <= 4) return '1-4';
+    if (n <= 8) return '5-8';
+    return '9+';
+  }
+  const low = j.toLowerCase();
+  if (low.includes('pegawai pergigian')) return '9+';
+  if (low.includes('juruterapi pergigian') || low.includes('juruteknologi pergigian') || low.includes('penolong akauntan')) return '5-8';
+  return '1-4';
 }
+const GRADE_BANDS = ['1-4', '5-8', '9+'];
+
+function applyLanguage() {
+  document.documentElement.lang = state.lang === 'en' ? 'en' : 'ms';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = t(el.dataset.i18n);
+    if (v && v !== el.dataset.i18n) el.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  const bm = document.getElementById('btnLangMs'), en = document.getElementById('btnLangEn');
+  if (bm && en) {
+    bm.className = 'px-3 py-1.5 ' + (state.lang === 'ms' ? 'bg-[#004b9b] text-white' : 'bg-white text-[#004b9b]');
+    en.className = 'px-3 py-1.5 ' + (state.lang === 'en' ? 'bg-[#004b9b] text-white' : 'bg-white text-[#004b9b]');
+  }
+  if (state.data) { populateStaffDropdowns(); renderAll(); }
+}
+
+function applyDarkMode() {
+  document.documentElement.classList.toggle('dark', !!state.dark);
+  const moon = document.getElementById('iconMoonStar'), sun = document.getElementById('iconSun');
+  if (moon && sun) { moon.classList.toggle('hidden', !!state.dark); sun.classList.toggle('hidden', !state.dark); }
+}
+
 
 const state = {
-  year: null,
-  chartSig: '',
-  settingsDirty: false,
+  year: 2027,
   data: null,
   profileStaffId: localStorage.getItem('kbk_profile_id') || '',
   payForOther: false,
   targetStaffId: '',
   selectedMonths: new Set(),
   adminPin: '',
+  lang: localStorage.getItem('kbk_lang') || 'ms',
+  dark: localStorage.getItem('kbk_dark') === '1',
+  profileGradeBand: '',
+  perfMode: 'jawatan',
+  reportHtml: '',
+  otherGradeBand: '',
   lastWhatsappText: '',
   charts: { aliran: null, kategori: null }
 };
@@ -41,116 +219,33 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
-
-const DEFAULT_WA_TEMPLATE = [
-  'Assalamualaikum Dr. Amirah,',
-  'Saya telah membuat bayaran yuran Kelab Budaya Korporat {tahun}:',
-  '• Nama Ahli: {nama}',
-  '• Jawatan: {jawatan}',
-  '• Bulan: {bulan}',
-  '• Jumlah: RM {jumlah}',
-  '• Catatan: {catatan}',
-  '• Rujukan: {rujukan}',
-  'Berikut saya lampirkan resit bayaran.'
-].join('\n');
-
-/** Gantikan {ruang} dalam templat; baris yang ruangnya kosong dibuang. */
-function buildWhatsappText(template, vals) {
-  return String(template || DEFAULT_WA_TEMPLATE).split('\n').map(line => {
-    let drop = false;
-    const out = line.replace(/\{(\w+)\}/g, (m, k) => {
-      if (!(k in vals)) return m;
-      const v = vals[k];
-      if (v === '' || v == null) drop = true;
-      return v;
-    });
-    return drop ? null : out;
-  }).filter(l => l !== null).join('\n');
-}
-
-function setHidden(id, hide) {
-  document.getElementById(id).classList.toggle('hidden', !!hide);
-}
-
-function populateYearSelects(cfg) {
-  const from = cfg.tahunMula, to = cfg.tahunAkhir;
-  const sig = from + '-' + to;
-  ['yearSelectDesktop', 'yearSelectMobile'].forEach(id => {
-    const sel = document.getElementById(id);
-    if (sel.dataset.sig !== sig) {
-      let html = '';
-      for (let y = from; y <= to; y++) html += `<option value="${y}">${y}</option>`;
-      sel.innerHTML = html;
-      sel.dataset.sig = sig;
-    }
-    sel.value = String(state.year);
-  });
-}
-
-function arrearsRowsHtml(list, q) {
-  const needle = (q || '').toLowerCase();
-  const rows = list.filter(r => !needle || r.nama.toLowerCase().includes(needle));
-  if (!rows.length) {
-    return `<p class="py-4 text-xs text-slate-500">${list.length ? 'Tiada nama sepadan.' : 'Tiada tertunggak buat masa ini.'}</p>`;
-  }
-  return rows.map(r => `
-    <div class="flex items-start justify-between gap-3 py-2.5">
-      <div class="min-w-0">
-        <p class="text-xs font-semibold text-slate-800 break-words">${esc(r.nama)}</p>
-        <p class="text-[11px] text-slate-500">${esc(r.jawatan)}</p>
-        <p class="text-[11px] text-rose-700 mt-0.5">${r.bulan.map(m => MONTHS_SHORT[m - 1]).join(', ')}</p>
-      </div>
-      <span class="text-xs font-bold text-rose-700 whitespace-nowrap">RM ${r.jumlah.toFixed(2)}</span>
-    </div>`).join('');
-}
-
-function renderTertunggakPublic() {
-  const d = state.data;
-  const visible = d.settings.paparTertunggak && Array.isArray(d.tertunggak);
-  setHidden('sectionTertunggak', !visible);
-  if (!visible) return;
-  document.getElementById('tertunggakSummary').textContent = d.tertunggak.length
-    ? `${d.tertunggak.length} ahli · jumlah RM ${d.jumlahTertunggak.toFixed(2)} (setakat ${d.dueMonths ? MONTHS_MY[d.dueMonths - 1] : 'tiada bulan'} ${d.year})`
-    : 'Semua ahli telah menjelaskan yuran setakat ini.';
-  document.getElementById('tertunggakList').innerHTML =
-    arrearsRowsHtml(d.tertunggak, document.getElementById('tertunggakSearch').value);
+function getReferenceMonthLimit(year) {
+  const now = new Date();
+  if (now.getFullYear() < year) return 1;
+  if (now.getFullYear() > year) return 12;
+  return now.getMonth() + 1;
 }
 
 async function fetchDashboardData() {
-  if (!state.session || !state.session.token) return;
-  if (!GAS_CONFIGURED) {
-    const st = document.getElementById('splashStatus');
-    if (st) st.textContent = 'URL Google Apps Script belum ditetapkan dalam app.js';
-    setTimeout(hideSplash, 2500);
-    return;
-  }
   try {
-    const ids = [state.profileStaffId, state.payForOther ? state.targetStaffId : ''].filter(Boolean);
-    const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'getDashboard', year: state.year || '', ids: Array.from(new Set(ids)).join(','), pin: state.adminPin || '', token: state.session.token }) });
+    const url = new URL(GAS_API_URL);
+    url.searchParams.set('action', 'getDashboard');
+    url.searchParams.set('year', state.year);
+    if (state.adminPin) url.searchParams.set('pin', state.adminPin);
+
+    const res = await fetch(url.toString());
     const json = await res.json();
-    if (json.code === 'AUTH') {
-      setSession(null);
-      hideSplash();
-      if (document.getElementById('authGate').classList.contains('hidden')) showAuthGate();
-      return;
-    }
     if (!json.ok) throw new Error(json.message || 'Gagal memuatkan data');
 
     state.data = json;
-    state.year = json.year;
-    try { renderAll(); } catch (e) { console.error(e); }
-    hideSplash();
+    renderAll();
 
-    if (!state.profileStaffId && !state.profilePrompted && json.staff && json.staff.length > 0) {
-      state.profilePrompted = true;
+    if (!state.profileStaffId && json.staff && json.staff.length > 0) {
       openProfileModal();
     }
-    try { checkNewConfirmations(); } catch (e) { console.error(e); }
   } catch (err) {
     console.error(err);
     document.getElementById('networkBanner').classList.remove('hidden');
-    hideSplash();
   }
 }
 
@@ -169,81 +264,54 @@ function getActiveTargetStaff() {
 
 function renderAll() {
   if (!state.data) return;
-  const { summary, settings: cfg, staff } = state.data;
+  const { summary, settings, staff, payments } = state.data;
   const profile = getProfileStaff();
 
   document.getElementById('badgeYear').textContent = state.year;
-  document.getElementById('headingPaymentYear').textContent = `Status Yuran & Rekod Bayaran (${state.year})`;
-  populateYearSelects(cfg);
   if (profile) {
     const firstName = profile.nama.split(' ')[0] === 'Dr'
       ? profile.nama.split(' ').slice(0, 2).join(' ')
       : profile.nama.split(' ')[0];
-    document.getElementById('welcomeGreeting').textContent = `Selamat Datang, ${firstName}`;
+    document.getElementById('welcomeGreeting').textContent = `${t('welcome_prefix')}, ${firstName}`;
     document.getElementById('welcomeRole').textContent = `${profile.jawatan} • ${profile.status}`;
   } else {
-    document.getElementById('welcomeGreeting').textContent = 'Selamat Datang, Tetamu';
-    document.getElementById('welcomeRole').textContent = 'Sila tetapkan profil anda';
+    document.getElementById('welcomeGreeting').textContent = t('welcome_guest');
+    document.getElementById('welcomeRole').textContent = t('set_profile');
   }
 
-  const notice = document.getElementById('noticeBox');
-  if (cfg.notis && cfg.notis.trim()) {
-    notice.textContent = cfg.notis.trim();
-    notice.classList.remove('hidden');
-  } else {
-    notice.classList.add('hidden');
-  }
+  document.getElementById('kpiBaki').textContent = `RM ${summary.bakiSemasa.toFixed(2)}`;
+  document.getElementById('kpiBakiAwal').textContent = `${t('opening_balance')}: RM ${summary.bakiPermulaan.toFixed(2)}`;
+  document.getElementById('kpiMasuk').textContent = `RM ${summary.totalMasuk.toFixed(2)}`;
+  document.getElementById('kpiKeluar').textContent = `RM ${summary.totalKeluar.toFixed(2)}`;
 
-  const showBaki = summary.bakiSemasa != null;
-  const showAliran = summary.totalMasuk != null;
-  const showPecahan = summary.expenseByCategory != null;
+  const activeStaff = staff.filter(s => s.status === 'Aktif');
+  const refMonth = getReferenceMonthLimit(state.year);
+  const paidThisMonthIds = new Set(
+    payments
+      .filter(p => p.bulan === refMonth && p.status === 'Disahkan')
+      .map(p => p.idStaf)
+  );
+  const pctCurrent = activeStaff.length ? Math.round((paidThisMonthIds.size / activeStaff.length) * 100) : 0;
+  document.getElementById('kpiPematuhan').textContent = `${pctCurrent}%`;
+  document.getElementById('kpiPematuhanSub').textContent = `${paidThisMonthIds.size} / ${activeStaff.length} ${t('compliance_sub')} (${monthNames()[refMonth - 1]})`;
 
-  setHidden('cardBaki', !showBaki);
-  setHidden('cardMasuk', !showAliran);
-  setHidden('cardKeluar', !showAliran);
-  if (showBaki) {
-    document.getElementById('kpiBaki').textContent = `RM ${summary.bakiSemasa.toFixed(2)}`;
-    document.getElementById('kpiBakiAwal').textContent = `Baki permulaan: RM ${summary.bakiPermulaan.toFixed(2)}`;
-  }
-  if (showAliran) {
-    document.getElementById('kpiMasuk').textContent = `RM ${summary.totalMasuk.toFixed(2)}`;
-    document.getElementById('kpiKeluar').textContent = `RM ${summary.totalKeluar.toFixed(2)}`;
-  }
+  const totalExpectedYear = activeStaff.reduce((acc, s) => acc + (s.kadar * (12 - s.dikecualikan.length)), 0);
+  const totalCollectedYuran = payments.filter(p => p.status === 'Disahkan').reduce((acc, p) => acc + p.jumlah, 0);
+  const remainingExpected = Math.max(0, totalExpectedYear - totalCollectedYuran);
+  document.getElementById('unjuranBakiBadge').textContent = `${t('projection')}: RM ${(summary.bakiSemasa + remainingExpected).toFixed(2)}`;
 
-  const pm = state.data.pematuhan || { lunas: 0, jumlah: 0 };
-  setHidden('cardPematuhan', !state.data.pematuhan);
-  setHidden('sectionDashboard', !state.data.pematuhan);
-  setHidden('sectionPrestasi', !state.data.pematuhan);
-  const pct = pm.jumlah ? Math.round((pm.lunas / pm.jumlah) * 100) : 0;
-  document.getElementById('kpiPematuhan').textContent = `${pct}%`;
-  document.getElementById('kpiPematuhanSub').textContent =
-    `${pm.lunas} / ${pm.jumlah} staf aktif lunas (${MONTHS_MY[state.data.refMonth - 1]})`;
-
-  const badge = document.getElementById('unjuranBakiBadge');
-  badge.classList.toggle('hidden', summary.unjuran == null);
-  if (summary.unjuran != null) badge.textContent = `Unjuran Akhir Tahun: RM ${summary.unjuran.toFixed(2)}`;
-
-  setHidden('chartsSection', !showAliran && !showPecahan);
-  setHidden('cardChartAliran', !showAliran);
-  setHidden('cardChartKategori', !showPecahan);
-  document.getElementById('cardChartAliran').classList.toggle('lg:col-span-2', showAliran && !showPecahan);
-  document.getElementById('cardChartKategori').classList.toggle('lg:col-span-2', showPecahan && !showAliran);
-
-  renderCharts(summary, showAliran, showPecahan);
-  renderTertunggakPublic();
+  renderCharts(summary);
   renderMonthsAndPayment();
-  renderJawatanPerformance(state.data.jawatan);
-  renderAmaran();
-  renderHistory();
-  renderMobileNav();
-  renderProfilSaya();
-  renderPengeluaran();
+  renderJawatanPerformance(activeStaff, payments, refMonth);
+  renderPengumuman();
+  renderBirthday();
+  renderAjkPublic();
 
   const qrContainer = document.getElementById('qrImageContainer');
   const btnDownloadQr = document.getElementById('btnDownloadQr');
-  if (cfg.qrImageUrl) {
-    qrContainer.innerHTML = `<img src="${esc(cfg.qrImageUrl)}" alt="DuitNow QR Kelab" class="w-full h-full object-contain" />`;
-    btnDownloadQr.href = cfg.qrImageUrl;
+  if (settings.qrImageUrl) {
+    qrContainer.innerHTML = `<img src="${settings.qrImageUrl}" alt="DuitNow QR Kelab" class="w-full h-full object-contain" />`;
+    btnDownloadQr.href = settings.qrImageUrl;
     btnDownloadQr.classList.remove('hidden');
   }
 
@@ -252,56 +320,47 @@ function renderAll() {
   }
 }
 
-function renderCharts(summary, showAliran, showPecahan) {
-  const sig = JSON.stringify([summary.monthlyMasuk, summary.monthlyKeluar, summary.expenseByCategory, showAliran, showPecahan]);
-  if (sig === state.chartSig && (state.charts.aliran || state.charts.kategori || (!showAliran && !showPecahan))) return;
-  state.chartSig = sig;
+function renderCharts(summary) {
+  const ctxAliran = document.getElementById('chartAliranBulanan').getContext('2d');
+  if (state.charts.aliran) state.charts.aliran.destroy();
+  state.charts.aliran = new Chart(ctxAliran, {
+    type: 'bar',
+    data: {
+      labels: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
+      datasets: [
+        { label: t('chart_in'), data: summary.monthlyMasuk, backgroundColor: '#005eb8', borderRadius: 4 },
+        { label: t('chart_out'), data: summary.monthlyKeluar, backgroundColor: '#f43f5e', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
 
-  if (state.charts.aliran) { state.charts.aliran.destroy(); state.charts.aliran = null; }
-  if (state.charts.kategori) { state.charts.kategori.destroy(); state.charts.kategori = null; }
-
-  if (showAliran) {
-    const ctxAliran = document.getElementById('chartAliranBulanan').getContext('2d');
-    state.charts.aliran = new Chart(ctxAliran, {
-      type: 'bar',
-      data: {
-        labels: MONTHS_SHORT,
-        datasets: [
-          { label: 'Masuk (RM)', data: summary.monthlyMasuk, backgroundColor: '#0d9488', borderRadius: 4 },
-          { label: 'Keluar (RM)', data: summary.monthlyKeluar, backgroundColor: '#f43f5e', borderRadius: 4 }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
-        scales: { y: { beginAtZero: true } }
-      }
-    });
-  }
-
-  if (showPecahan) {
-    const ctxKat = document.getElementById('chartKategoriKeluar').getContext('2d');
-    const labels = Object.keys(summary.expenseByCategory);
-    const values = Object.values(summary.expenseByCategory);
-    state.charts.kategori = new Chart(ctxKat, {
-      type: 'doughnut',
-      data: {
-        labels: labels.length ? labels : ['Tiada Perbelanjaan'],
-        datasets: [{
-          data: values.length ? values : [1],
-          backgroundColor: values.length
-            ? ['#0f2942', '#0d9488', '#f59e0b', '#6366f1', '#ec4899', '#64748b']
-            : ['#e2e8f0']
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
-      }
-    });
-  }
+  const ctxKat = document.getElementById('chartKategoriKeluar').getContext('2d');
+  if (state.charts.kategori) state.charts.kategori.destroy();
+  const labels = Object.keys(summary.expenseByCategory);
+  const values = Object.values(summary.expenseByCategory);
+  state.charts.kategori = new Chart(ctxKat, {
+    type: 'doughnut',
+    data: {
+      labels: labels.length ? labels : [t('chart_no_expense')],
+      datasets: [{
+        data: values.length ? values : [1],
+        backgroundColor: values.length
+          ? ['#0a2a52', '#2f7fd0', '#f59e0b', '#38bdf8', '#ec4899', '#64748b']
+          : ['#e2e8f0']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+    }
+  });
 }
 
 function renderMonthsAndPayment() {
@@ -313,47 +372,47 @@ function renderMonthsAndPayment() {
   pendingList.innerHTML = '';
 
   if (!target) {
-    grid.innerHTML = '<p class="col-span-full text-xs text-slate-500">Sila tetapkan profil anda terlebih dahulu.</p>';
+    grid.innerHTML = `<p class="col-span-full text-xs text-slate-500">${t('choose_profile_first')}</p>`;
     return;
   }
 
   document.getElementById('subInfoPembayar').textContent = state.payForOther
-    ? `Membayar untuk: ${target.nama} (${target.jawatan})`
-    : `Akaun peribadi: ${target.nama} (${target.jawatan})`;
+    ? `${t('paying_for')}: ${target.nama} (${target.jawatan})`
+    : `${t('personal_account')}: ${target.nama} (${target.jawatan})`;
 
   const userPayments = state.data.payments.filter(p => p.idStaf === target.id);
-  const dueMonths = state.data.dueMonths;
+  const refMonth = getReferenceMonthLimit(state.year);
   const pendingRecords = [];
 
   for (let m = 1; m <= 12; m++) {
     const rec = userPayments.find(p => p.bulan === m);
     const isExempt = target.dikecualikan.includes(m);
     let statusType = 'unpaid';
-    let badgeText = 'Belum Bayar';
-    let cardClass = 'border-slate-200 bg-white hover:border-teal-500 cursor-pointer';
+    let badgeText = t('status_unpaid');
+    let cardClass = 'border-slate-200 bg-white hover:border-blue-600 cursor-pointer';
 
     if (rec && rec.status === 'Disahkan') {
       statusType = 'paid';
-      badgeText = 'Disahkan';
+      badgeText = t('status_paid');
       cardClass = 'border-emerald-300 bg-emerald-50 text-emerald-900 cursor-not-allowed';
     } else if (rec && rec.status === 'Menunggu Semakan') {
       statusType = 'pending';
-      badgeText = 'Menunggu Semakan';
+      badgeText = t('status_pending');
       cardClass = 'border-amber-300 bg-amber-50 text-amber-900 cursor-not-allowed';
       pendingRecords.push(rec);
     } else if (isExempt || target.status === 'Tidak Aktif') {
       statusType = 'exempt';
-      badgeText = target.status === 'Tidak Aktif' ? 'Tidak Aktif' : 'Dikecualikan';
+      badgeText = target.status === 'Tidak Aktif' ? t('status_inactive') : t('status_exempt');
       cardClass = 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed';
-    } else if (m <= dueMonths) {
+    } else if (m <= refMonth) {
       statusType = 'overdue';
-      badgeText = 'Tertunggak';
+      badgeText = t('status_overdue');
       cardClass = 'border-rose-300 bg-rose-50/70 text-rose-900 hover:border-rose-500 cursor-pointer';
     }
 
     const isSelected = state.selectedMonths.has(m);
     if (isSelected) {
-      cardClass = 'border-2 border-teal-600 bg-teal-50 text-teal-950 ring-2 ring-teal-200 cursor-pointer';
+      cardClass = 'border-2 border-blue-700 bg-blue-50 text-teal-950 ring-2 ring-blue-200 cursor-pointer';
     }
 
     const btn = document.createElement('button');
@@ -361,10 +420,9 @@ function renderMonthsAndPayment() {
     btn.className = `p-2.5 rounded-xl border text-left transition ${cardClass}`;
     btn.innerHTML = `
       <div class="flex items-center justify-between">
-        <span class="text-xs font-bold">${MONTHS_MY[m - 1]}</span>
-        
+        <span class="text-xs font-bold">${monthNames()[m - 1]}</span>
       </div>
-      <p class="text-[10px] mt-1 font-medium">${isSelected ? 'Dipilih untuk bayar' : badgeText}</p>
+      <p class="text-[10px] mt-1 font-medium">${isSelected ? t('selected_to_pay') : badgeText}</p>
     `;
 
     if (statusType === 'unpaid' || statusType === 'overdue') {
@@ -384,10 +442,10 @@ function renderMonthsAndPayment() {
       const row = document.createElement('div');
       row.className = 'flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-amber-200';
       row.innerHTML = `
-        <span>${MONTHS_MY[r.bulan - 1]}</span>
-        <button type="button" class="text-rose-600 hover:underline font-semibold">Batal</button>
+        <span>${monthNames()[r.bulan - 1]} ${r.tahun} — <strong>RM${r.jumlah}</strong></span>
+        <button type="button" class="text-rose-600 hover:underline font-semibold">${t('cancel_btn')}</button>
       `;
-      row.querySelector('button').addEventListener('click', () => cancelPendingPayment(r.idTx, r.idStaf));
+      row.querySelector('button').addEventListener('click', () => cancelPendingPayment(r.idTx));
       pendingList.appendChild(row);
     });
   } else {
@@ -397,34 +455,81 @@ function renderMonthsAndPayment() {
   const sortedMonths = Array.from(state.selectedMonths).sort((a, b) => a - b);
   const totalRm = sortedMonths.length * target.kadar;
   document.getElementById('selectedMonthsText').textContent = sortedMonths.length
-    ? sortedMonths.map(m => MONTHS_MY[m - 1]).join(', ')
-    : 'Tiada';
+    ? sortedMonths.map(m => monthNames()[m - 1]).join(', ')
+    : t('none');
   document.getElementById('selectedTotalAmount').textContent = `RM ${totalRm.toFixed(2)}`;
   document.getElementById('btnSubmitPayment').disabled = sortedMonths.length === 0;
 }
 
-function renderJawatanPerformance(list) {
+function renderJawatanPerformance(activeStaff, payments, refMonth) {
   const container = document.getElementById('jawatanPerformanceList');
   container.innerHTML = '';
-  (list || []).forEach(info => {
-    const pct = info.due ? Math.round((info.paid / info.due) * 100) : 100;
-    const item = document.createElement('div');
-    item.className = 'space-y-1';
-    item.innerHTML = `
-      <div class="flex justify-between text-xs">
-        <span class="font-medium text-slate-700 truncate pr-2">${esc(info.jawatan)} (${info.count})</span>
-        <span class="font-bold text-[#0f2942]">${pct}%</span>
-      </div>
-      <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-        <div class="bg-teal-600 h-2 rounded-full transition-all" style="width: ${pct}%"></div>
-      </div>
-    `;
-    container.appendChild(item);
+
+  if (state.perfMode === 'gred') {
+    const bands = {};
+    GRADE_BANDS.forEach(b => { bands[b] = { count: 0, dueMonths: 0, paidMonths: 0 }; });
+    activeStaff.forEach(st => {
+      const band = getGradeBand(st);
+      bands[band].count += 1;
+      for (let m = 1; m <= refMonth; m++) {
+        if (!st.dikecualikan.includes(m)) {
+          bands[band].dueMonths += 1;
+          if (payments.some(pay => pay.idStaf === st.id && pay.bulan === m && pay.status === 'Disahkan')) bands[band].paidMonths += 1;
+        }
+      }
+    });
+    GRADE_BANDS.forEach(band => {
+      const info = bands[band];
+      const pct = info.dueMonths ? Math.round((info.paidMonths / info.dueMonths) * 100) : 100;
+      const item = document.createElement('div');
+      item.className = 'space-y-1';
+      item.innerHTML = `
+        <div class="flex justify-between text-xs">
+          <span class="font-medium text-slate-700 truncate pr-2">${t('grade_band')} ${band === '9+' ? '9+' : band} (${info.count})</span>
+          <span class="font-bold text-[#0a2a52]">${pct}%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div class="bg-blue-700 h-2 rounded-full transition-all" style="width: ${pct}%"></div>
+        </div>`;
+      container.appendChild(item);
+    });
+    return;
+  }
+
+  const groups = {};
+  activeStaff.forEach(s => {
+    const key = jawatanTanpaGred(s.jawatan);
+    if (!groups[key]) groups[key] = { count: 0, dueMonths: 0, paidMonths: 0 };
+    groups[key].count += 1;
+    for (let m = 1; m <= refMonth; m++) {
+      if (!s.dikecualikan.includes(m)) {
+        groups[key].dueMonths += 1;
+        const paid = payments.some(p => p.idStaf === s.id && p.bulan === m && p.status === 'Disahkan');
+        if (paid) groups[key].paidMonths += 1;
+      }
+    }
   });
+
+  Object.entries(groups)
+    .sort((a, b) => b[1].count - a[1].count)
+    .forEach(([jawatan, info]) => {
+      const pct = info.dueMonths ? Math.round((info.paidMonths / info.dueMonths) * 100) : 100;
+      const item = document.createElement('div');
+      item.className = 'space-y-1';
+      item.innerHTML = `
+        <div class="flex justify-between text-xs">
+          <span class="font-medium text-slate-700 truncate pr-2">${jawatan} (${info.count})</span>
+          <span class="font-bold text-[#0a2a52]">${pct}%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div class="bg-blue-700 h-2 rounded-full transition-all" style="width: ${pct}%"></div>
+        </div>
+      `;
+      container.appendChild(item);
+    });
 }
 
 document.getElementById('btnSubmitPayment').addEventListener('click', async () => {
-  const waWin = window.open('', '_blank');
   const target = getActiveTargetStaff();
   const profile = getProfileStaff();
   const months = Array.from(state.selectedMonths).sort((a, b) => a - b);
@@ -432,11 +537,9 @@ document.getElementById('btnSubmitPayment').addEventListener('click', async () =
 
   const btn = document.getElementById('btnSubmitPayment');
   btn.disabled = true;
-  btn.textContent = 'Menyimpan...';
+  btn.textContent = t('saving');
 
   try {
-    const fileResit = document.getElementById('resitUpload').files[0];
-    const resitB64 = fileResit ? await compressImage(fileResit) : '';
     const payerName = profile ? profile.nama : target.nama;
     const catatan = state.payForOther && profile && profile.id !== target.id
       ? `Dibayar oleh: ${profile.nama}`
@@ -445,7 +548,7 @@ document.getElementById('btnSubmitPayment').addEventListener('click', async () =
     const res = await fetch(GAS_API_URL, {
       method: 'POST',
       body: JSON.stringify({
-        action: 'submitPayment', resitBase64: resitB64, resitMime: resitB64 ? 'image/jpeg' : '',
+        action: 'submitPayment',
         idStaf: target.id,
         months,
         year: state.year,
@@ -455,25 +558,25 @@ document.getElementById('btnSubmitPayment').addEventListener('click', async () =
     });
     const json = await res.json();
     if (!json.ok) {
-      if (waWin) waWin.close();
       alert(json.message);
       return;
     }
 
     const totalRm = months.length * target.kadar;
-    const bulanText = months.map(m => MONTHS_MY[m - 1]).join(', ');
+    const bulanText = months.map(m => monthNames()[m - 1]).join(', ');
     const refIds = json.transactions.map(t => t.idTx).join(', ');
-    const cfgWa = (state.data && state.data.settings) || {};
-    const waLines = buildWhatsappText(cfgWa.waTemplate, {
-      bendahari: cfgWa.namaBendahari || '',
-      nama: target.nama,
-      jawatan: target.jawatan,
-      bulan: bulanText,
-      jumlah: totalRm.toFixed(2),
-      tahun: String(state.year),
-      rujukan: refIds,
-      catatan
-    });
+    const waLines = [
+      `Assalamualaikum Dr. Amirah,`,
+      `Saya telah membuat bayaran yuran Kelab Budaya Korporat ${state.year}:`,
+      `• Nama Ahli: ${target.nama}`,
+      `• Jawatan: ${target.jawatan}`,
+      `• Bulan: ${bulanText}`,
+      `• Jumlah: RM ${totalRm.toFixed(2)}`,
+      catatan ? `• Catatan: ${catatan}` : '',
+      `• Rujukan: ${refIds}`,
+      `Berikut saya lampirkan resit bayaran.`
+    ].filter(Boolean).join('\n');
+
     state.lastWhatsappText = waLines;
     const waPhone = (state.data && state.data.settings.noWhatsapp) || '60195334020';
     const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waLines)}`;
@@ -482,27 +585,24 @@ document.getElementById('btnSubmitPayment').addEventListener('click', async () =
     document.getElementById('qrAndWhatsappBox').classList.remove('hidden');
 
     state.selectedMonths.clear();
-    document.getElementById('resitUpload').value = '';
-    if (waWin) waWin.location.href = waUrl;
     await fetchDashboardData();
+    window.open(waUrl, '_blank');
   } catch (err) {
-    if (waWin) waWin.close();
-    alert('Gagal berhubung dengan pelayan. Sila cuba lagi.');
+    alert(t('server_error'));
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Rekod & Hantar WhatsApp';
+    btn.textContent = t('submit_payment');
   }
 });
 
-async function cancelPendingPayment(idTx, idStaf) {
-  if (!confirm('Batalkan rekod bayaran yang masih menunggu semakan ini?')) return;
+async function cancelPendingPayment(idTx) {
+  if (!confirm(t('cancel_confirm'))) return;
   const profile = getProfileStaff();
   const res = await fetch(GAS_API_URL, {
     method: 'POST',
     body: JSON.stringify({
       action: 'cancelPendingByUser',
       idTx,
-      idStaf,
       actorName: profile ? profile.nama : 'Staf'
     })
   });
@@ -511,25 +611,14 @@ async function cancelPendingPayment(idTx, idStaf) {
   if (json.ok) fetchDashboardData();
 }
 
-document.getElementById('tertunggakSearch').addEventListener('input', renderTertunggakPublic);
-
 document.getElementById('btnShowQr').addEventListener('click', () => {
   document.getElementById('qrAndWhatsappBox').classList.toggle('hidden');
 });
 
 document.getElementById('btnCopyWhatsappText').addEventListener('click', () => {
   const text = state.lastWhatsappText || 'Bayaran Yuran Kelab Budaya Korporat KP Bandar Mentakab';
-  if (!navigator.clipboard) return alert('Penyalinan tidak disokong pada pelayar ini. Sila salin teks secara manual.');
-  navigator.clipboard.writeText(text)
-    .then(() => alert('Teks mesej WhatsApp telah disalin.'))
-    .catch(() => alert('Gagal menyalin teks. Sila cuba lagi.'));
+  navigator.clipboard.writeText(text).then(() => alert(t('copied')));
 });
-
-let refreshTimer = null;
-function refreshSoon() {
-  clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(fetchDashboardData, 300);
-}
 
 document.getElementById('togglePayForOther').addEventListener('change', (e) => {
   state.payForOther = e.target.checked;
@@ -542,58 +631,50 @@ document.getElementById('togglePayForOther').addEventListener('change', (e) => {
     box.classList.add('hidden');
   }
   renderMonthsAndPayment();
-  refreshSoon();
 });
 
 function populateStaffDropdowns() {
   if (!state.data) return;
-  const jawatans = [...new Set(state.data.staff.map(s => s.jawatan))].sort();
-  const filterOther = document.getElementById('filterJawatanOther');
-  const filterProfile = document.getElementById('profileFilterJawatan');
-
-  [filterOther, filterProfile].forEach(sel => {
-    const current = sel.value;
-    sel.innerHTML = '<option value="">Semua Jawatan</option>' +
-      jawatans.map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('');
-    sel.value = current;
-  });
-
+  const sel = document.getElementById('filterGredOther');
+  const current = state.otherGradeBand;
+  sel.innerHTML = `<option value="">${t('grade_prompt')}</option>` +
+    GRADE_BANDS.map(b => `<option value="${b}">${t('grade_label')} ${b === '9+' ? '9+' : b}</option>`).join('') +
+    `<option value="ALL">${t('grade_all_option')}</option>`;
+  sel.value = current;
   renderFilteredOtherStaff();
   renderFilteredProfileStaff();
 }
 
 function renderFilteredOtherStaff() {
   if (!state.data) return;
-  const jVal = document.getElementById('filterJawatanOther').value;
-  const qVal = document.getElementById('searchNamaOther').value.toLowerCase();
-  const list = state.data.staff.filter(s =>
-    (!jVal || s.jawatan === jVal) &&
-    (!qVal || s.nama.toLowerCase().includes(qVal))
-  );
   const sel = document.getElementById('selectTargetStaff');
-  sel.innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.nama)} — ${esc(s.jawatan)}</option>`).join('');
-  if (list.length > 0) {
-    state.targetStaffId = sel.value;
-  }
+  const search = document.getElementById('searchNamaOther');
+  sel.disabled = false; search.disabled = false;
+  const qVal = search.value.toLowerCase();
+  const list = state.data.staff.filter(x =>
+    (!state.otherGradeBand || state.otherGradeBand === 'ALL' || getGradeBand(x) === state.otherGradeBand) &&
+    (!qVal || x.nama.toLowerCase().includes(qVal))
+  );
+  sel.innerHTML = `<option value="">${t('grade_prompt_name')}</option>` +
+    list.map(x => `<option value="${x.id}">${x.nama} — ${x.jawatan}</option>`).join('');
+  if (state.targetStaffId) sel.value = state.targetStaffId;
 }
 
-document.getElementById('filterJawatanOther').addEventListener('change', () => {
+document.getElementById('filterGredOther').addEventListener('change', (e) => {
+  state.otherGradeBand = e.target.value;
   renderFilteredOtherStaff();
   state.selectedMonths.clear();
   renderMonthsAndPayment();
-  refreshSoon();
 });
 document.getElementById('searchNamaOther').addEventListener('input', () => {
   renderFilteredOtherStaff();
   state.selectedMonths.clear();
   renderMonthsAndPayment();
-  refreshSoon();
 });
 document.getElementById('selectTargetStaff').addEventListener('change', (e) => {
   state.targetStaffId = e.target.value;
   state.selectedMonths.clear();
   renderMonthsAndPayment();
-  refreshSoon();
 });
 
 function openProfileModal() {
@@ -602,32 +683,45 @@ function openProfileModal() {
 }
 function renderFilteredProfileStaff() {
   if (!state.data) return;
-  const jVal = document.getElementById('profileFilterJawatan').value;
-  const qVal = document.getElementById('profileSearchNama').value.toLowerCase();
+  const sel = document.getElementById('profileSelectStaff');
+  const search = document.getElementById('profileSearchNama');
+  document.querySelectorAll('#profileGradeBands .grade-band-btn').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.gradeBand === state.profileGradeBand ? 'true' : 'false');
+  });
+  if (!state.profileGradeBand) {
+    sel.innerHTML = `<option value="">${t('grade_first_ph')}</option>`;
+    sel.disabled = true; search.disabled = true;
+    return;
+  }
+  sel.disabled = false; search.disabled = false;
+  const qVal = search.value.toLowerCase();
   const list = state.data.staff.filter(s =>
-    (!jVal || s.jawatan === jVal) &&
+    (state.profileGradeBand === 'ALL' || getGradeBand(s) === state.profileGradeBand) &&
     (!qVal || s.nama.toLowerCase().includes(qVal))
   );
-  const sel = document.getElementById('profileSelectStaff');
-  sel.innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.nama)} (${esc(s.jawatan)})</option>`).join('');
+  sel.innerHTML = `<option value="">${t('grade_prompt_name')}</option>` +
+    list.map(s => `<option value="${s.id}">${s.nama} (${s.jawatan})</option>`).join('');
   if (state.profileStaffId) sel.value = state.profileStaffId;
 }
 
-// Log keluar: lihat bahagian Log Masuk di bawah
+document.querySelectorAll('#profileGradeBands .grade-band-btn').forEach(b => {
+  b.addEventListener('click', () => { state.profileGradeBand = b.dataset.gradeBand; renderFilteredProfileStaff(); });
+});
+document.getElementById('btnGradeAll').addEventListener('click', () => { state.profileGradeBand = 'ALL'; renderFilteredProfileStaff(); });
+
+document.getElementById('btnOpenProfileModal').addEventListener('click', openProfileModal);
 document.getElementById('btnCloseProfileModal').addEventListener('click', () => {
   document.getElementById('profileModal').classList.add('hidden');
 });
-document.getElementById('profileFilterJawatan').addEventListener('change', renderFilteredProfileStaff);
 document.getElementById('profileSearchNama').addEventListener('input', renderFilteredProfileStaff);
 document.getElementById('btnSaveProfile').addEventListener('click', () => {
   const selectedId = document.getElementById('profileSelectStaff').value;
-  if (!selectedId) return alert('Sila pilih nama anda.');
+  if (!selectedId) return alert(t('choose_name_alert'));
   state.profileStaffId = selectedId;
   localStorage.setItem('kbk_profile_id', selectedId);
   state.selectedMonths.clear();
   document.getElementById('profileModal').classList.add('hidden');
   renderAll();
-  fetchDashboardData();
 });
 
 ['btnAdminToggleDesktop', 'btnAdminToggleMobile'].forEach(id => {
@@ -645,29 +739,19 @@ document.getElementById('btnClosePinModal').addEventListener('click', () => {
 document.getElementById('btnVerifyPin').addEventListener('click', async () => {
   const pin = document.getElementById('inputAdminPin').value.trim();
   if (!pin) return;
-  const errEl = document.getElementById('pinErrorText');
-  if (!GAS_CONFIGURED) {
-    errEl.textContent = 'URL Google Apps Script belum ditetapkan.';
-    errEl.classList.remove('hidden');
-    return;
-  }
-  let json;
-  try {
-    const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'verifyPin', pin }) });
-    json = await res.json();
-  } catch (err) {
-    errEl.textContent = 'Tidak dapat berhubung dengan pelayan. Cuba lagi.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+  const url = new URL(GAS_API_URL);
+  url.searchParams.set('action', 'verifyPin');
+  url.searchParams.set('pin', pin);
+  const res = await fetch(url.toString());
+  const json = await res.json();
   if (json.ok) {
     state.adminPin = pin;
     document.getElementById('pinModal').classList.add('hidden');
     document.getElementById('adminPanel').classList.remove('hidden');
     await fetchDashboardData();
-    setMobileView('kewangan');
     document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
   } else {
+    const errEl = document.getElementById('pinErrorText');
     errEl.textContent = json.message || 'PIN tidak sah.';
     errEl.classList.remove('hidden');
   }
@@ -681,10 +765,10 @@ document.getElementById('btnAdminLogout').addEventListener('click', () => {
 document.querySelectorAll('.admin-tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.admin-tab-btn').forEach(b => {
-      b.classList.remove('bg-[#0f2942]', 'text-white');
+      b.classList.remove('bg-[#004b9b]', 'text-white');
       b.classList.add('bg-slate-100', 'text-slate-700');
     });
-    btn.classList.add('bg-[#0f2942]', 'text-white');
+    btn.classList.add('bg-[#004b9b]', 'text-white');
     btn.classList.remove('bg-slate-100', 'text-slate-700');
 
     document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
@@ -704,14 +788,14 @@ function renderAdminPanel() {
 
   state.data.payments
     .filter(p => (filterS === 'ALL' || p.status === filterS))
-    .filter(p => !searchP || (p.namaPenerima || '').toLowerCase().includes(searchP) || MONTHS_MY[p.bulan - 1].toLowerCase().includes(searchP))
+    .filter(p => !searchP || (p.namaPenerima || '').toLowerCase().includes(searchP) || monthNames()[p.bulan - 1].toLowerCase().includes(searchP))
     .forEach(p => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="p-2.5 font-medium">${esc(p.namaPenerima)}</td>
-        <td class="p-2.5">${MONTHS_MY[p.bulan - 1]} ${p.tahun}</td>
+        <td class="p-2.5 font-medium">${p.namaPenerima}</td>
+        <td class="p-2.5">${monthNames()[p.bulan - 1]} ${p.tahun}</td>
         <td class="p-2.5 font-bold">RM${p.jumlah}</td>
-        <td class="p-2.5 text-slate-500">${esc(p.dibayarOleh || '-')}</td>
+        <td class="p-2.5 text-slate-500">${p.dibayarOleh || '-'}</td>
         <td class="p-2.5">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.status === 'Disahkan' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
             ${p.status}
@@ -735,10 +819,7 @@ function renderAdminPanel() {
           });
           const json = await res.json();
           alert(json.message);
-          if (json.ok) {
-            if (decision === 'Disahkan') { playConfirm(); buzz([120, 60, 120]); }
-            fetchDashboardData();
-          }
+          if (json.ok) fetchDashboardData();
         });
       });
       tbodyP.appendChild(tr);
@@ -750,9 +831,9 @@ function renderAdminPanel() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td class="p-2.5">${a.tarikh}</td>
-      <td class="p-2.5 font-semibold ${a.jenis === 'Masuk' ? 'text-teal-700' : 'text-rose-600'}">${a.jenis}</td>
-      <td class="p-2.5">${esc(a.kategori)}</td>
-      <td class="p-2.5">${esc(a.perkara)}</td>
+      <td class="p-2.5 font-semibold ${a.jenis === 'Masuk' ? 'text-blue-800' : 'text-rose-600'}">${a.jenis}</td>
+      <td class="p-2.5">${a.kategori}</td>
+      <td class="p-2.5">${a.perkara}</td>
       <td class="p-2.5 font-bold">RM${Number(a.jumlah).toFixed(2)}</td>
       <td class="p-2.5 text-right">
         ${a.rujukanId ? '<span class="text-slate-400">Auto</span>' : '<button class="text-rose-600 hover:underline font-semibold">Padam</button>'}
@@ -782,8 +863,8 @@ function renderAdminPanel() {
     .forEach(s => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="p-2.5 font-medium">${esc(s.nama)}</td>
-        <td class="p-2.5">${esc(s.jawatan)}</td>
+        <td class="p-2.5 font-medium">${s.nama}</td>
+        <td class="p-2.5">${s.jawatan}</td>
         <td class="p-2.5 font-semibold">RM${s.kadar}</td>
         <td class="p-2.5">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
@@ -791,76 +872,19 @@ function renderAdminPanel() {
           </span>
         </td>
         <td class="p-2.5 text-right">
-          <button class="text-[#0f2942] hover:underline font-semibold">Edit</button>
+          <button class="text-[#0a2a52] hover:underline font-semibold">Edit</button>
         </td>
       `;
       tr.querySelector('button').addEventListener('click', () => openStaffEditModal(s));
       tbodyS.appendChild(tr);
     });
 
-  document.getElementById('adminStaffCount').textContent = state.data.staff.length;
-  renderAdminArrears();
-  if (!state.settingsDirty) populateSettingsForm();
+  document.getElementById('setBakiPermulaan').value = state.data.settings.bakiPermulaan;
+  renderArrears();
+  renderAdminPengumuman();
+  renderAdminAjk();
+  renderAdminCadangan();
 }
-
-function renderAdminArrears() {
-  const list = state.data.tertunggak || [];
-  document.getElementById('adminArrearsCount').textContent = list.length;
-  document.getElementById('adminArrearsSummary').textContent = list.length
-    ? `${list.length} ahli tertunggak · jumlah RM ${(state.data.jumlahTertunggak || 0).toFixed(2)} (setakat ${state.data.dueMonths ? MONTHS_MY[state.data.dueMonths - 1] : 'tiada bulan'} ${state.data.year})`
-    : 'Tiada tertunggak buat masa ini.';
-  const tb = document.getElementById('adminArrearsTableBody');
-  tb.innerHTML = list.map((r, i) => `
-    <tr>
-      <td class="p-2.5 font-medium">${esc(r.nama)}</td>
-      <td class="p-2.5">${esc(r.jawatan)}</td>
-      <td class="p-2.5 text-rose-700">${r.bulan.map(m => MONTHS_SHORT[m - 1]).join(', ')}</td>
-      <td class="p-2.5 text-right font-bold">RM ${r.jumlah.toFixed(2)}</td>
-      <td class="p-2.5 text-right whitespace-nowrap space-x-1.5">
-        <button type="button" data-wa="${i}" class="bg-emerald-600 text-white px-2 py-1 rounded font-semibold">WhatsApp</button>
-        <button type="button" data-salin="${i}" class="bg-slate-200 text-slate-700 px-2 py-1 rounded font-semibold">Salin</button>
-      </td>
-    </tr>`).join('');
-}
-
-function populateSettingsForm() {
-  const c = state.data.settings;
-  document.getElementById('setBakiPermulaan').value = c.bakiPermulaan == null ? '' : c.bakiPermulaan;
-  document.getElementById('setPaparTertunggak').checked = !!c.paparTertunggak;
-  document.getElementById('setPaparRingkasan').checked = !!c.paparRingkasan;
-  document.getElementById('setPaparBaki').checked = !!c.paparBaki;
-  document.getElementById('setPaparAliran').checked = !!c.paparAliran;
-  document.getElementById('setPaparPecahan').checked = !!c.paparPecahan;
-  document.getElementById('setHariTertunggak').value = c.hariTertunggak;
-  document.getElementById('setTahunMula').value = c.tahunMula;
-  document.getElementById('setTahunAktif').value = c.tahunAktif;
-  document.getElementById('setTahunAkhir').value = c.tahunAkhir;
-  document.getElementById('setNotis').value = c.notis || '';
-  document.getElementById('setWaTemplate').value = c.waTemplate || DEFAULT_WA_TEMPLATE;
-  document.getElementById('setWaReminder').value = c.waReminderTemplate || DEFAULT_WA_REMINDER;
-}
-
-document.getElementById('formAdminSettings').addEventListener('input', () => { state.settingsDirty = true; });
-document.getElementById('formAdminSettings').addEventListener('change', () => { state.settingsDirty = true; });
-document.getElementById('btnResetWaTemplate').addEventListener('click', () => {
-  document.getElementById('setWaTemplate').value = DEFAULT_WA_TEMPLATE;
-  state.settingsDirty = true;
-});
-
-document.getElementById('btnExportArrearsCsv').addEventListener('click', () => {
-  const list = (state.data && state.data.tertunggak) || [];
-  const q = v => `"${String(v).replace(/"/g, '""')}"`;
-  const rows = [['Nama', 'Jawatan', 'Bulan Tertunggak', 'Jumlah (RM)']];
-  list.forEach(r => rows.push([q(r.nama), q(r.jawatan), q(r.bulan.map(m => MONTHS_SHORT[m - 1]).join(' ')), r.jumlah]));
-  const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `Tertunggak_Kelab_${state.year}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-});
 
 document.getElementById('adminSearchPayment').addEventListener('input', renderAdminPanel);
 document.getElementById('adminFilterPaymentStatus').addEventListener('change', renderAdminPanel);
@@ -897,6 +921,8 @@ function openStaffEditModal(staffObj = null) {
   document.getElementById('editStaffJawatan').value = staffObj ? staffObj.jawatan : '';
   document.getElementById('editStaffStatus').value = staffObj ? staffObj.status : 'Aktif';
   document.getElementById('editStaffExempt').value = staffObj ? staffObj.dikecualikan.join(',') : '';
+  document.getElementById('editStaffTelefon').value = staffObj ? (staffObj.telefon || '') : '';
+  document.getElementById('editStaffLahir').value = staffObj ? (staffObj.tarikhLahir || '') : '';
   document.getElementById('staffEditModal').classList.remove('hidden');
 }
 
@@ -917,6 +943,8 @@ document.getElementById('btnSaveStaffEdit').addEventListener('click', async () =
       jawatan: document.getElementById('editStaffJawatan').value.trim(),
       status: document.getElementById('editStaffStatus').value,
       dikecualikan: document.getElementById('editStaffExempt').value.trim(),
+      telefon: document.getElementById('editStaffTelefon').value.trim(),
+      tarikhLahir: document.getElementById('editStaffLahir').value,
       adminName: profile ? profile.nama : 'Bendahari'
     })
   });
@@ -952,27 +980,14 @@ document.getElementById('formAdminSettings').addEventListener('submit', async (e
       pin: state.adminPin,
       bakiPermulaan: document.getElementById('setBakiPermulaan').value,
       newPin: document.getElementById('setNewPin').value,
-      paparTertunggak: document.getElementById('setPaparTertunggak').checked,
-      paparRingkasan: document.getElementById('setPaparRingkasan').checked,
-      paparBaki: document.getElementById('setPaparBaki').checked,
-      paparAliran: document.getElementById('setPaparAliran').checked,
-      paparPecahan: document.getElementById('setPaparPecahan').checked,
-      hariTertunggak: document.getElementById('setHariTertunggak').value,
-      tahunMula: document.getElementById('setTahunMula').value,
-      tahunAktif: document.getElementById('setTahunAktif').value,
-      tahunAkhir: document.getElementById('setTahunAkhir').value,
-      notis: document.getElementById('setNotis').value.trim(),
-      waTemplate: document.getElementById('setWaTemplate').value.trim() === DEFAULT_WA_TEMPLATE ? '' : document.getElementById('setWaTemplate').value.trim(),
       qrBase64,
       qrMimeType,
-      waReminderTemplate: document.getElementById('setWaReminder').value.trim(),
       adminName: profile ? profile.nama : 'Bendahari'
     })
   });
   const json = await res.json();
   alert(json.message);
   if (json.ok) {
-    state.settingsDirty = false;
     const newPinVal = document.getElementById('setNewPin').value.trim();
     if (newPinVal) state.adminPin = newPinVal;
     document.getElementById('setNewPin').value = '';
@@ -987,607 +1002,311 @@ document.getElementById('btnExportCsv').addEventListener('click', () => {
   (state.data.adminAliran || []).forEach(a => {
     rows.push([a.tarikh, a.jenis, a.kategori, `"${a.perkara.replace(/"/g, '""')}"`, a.jumlah]);
   });
-  const csv = rows.map(r => r.join(',')).join('\n');
+  const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
   const link = document.createElement('a');
-  link.setAttribute('href', URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })));
+  link.setAttribute('href', encodeURI(csvContent));
   link.setAttribute('download', `Laporan_Kewangan_Kelab_${state.year}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
 });
 
-['yearSelectDesktop', 'yearSelectMobile'].forEach(id => {
-  document.getElementById(id).addEventListener('change', (e) => {
-    state.year = Number(e.target.value);
-    document.getElementById('yearSelectDesktop').value = e.target.value;
-    document.getElementById('yearSelectMobile').value = e.target.value;
-    state.selectedMonths.clear();
-    fetchDashboardData();
-  });
+document.getElementById('yearSelectDesktop').addEventListener('change', (e) => {
+  state.year = Number(e.target.value);
+  state.selectedMonths.clear();
+  fetchDashboardData();
 });
 
-/* ===== Tetapan bunyi, getaran & notifikasi pengesahan ===== */
-const SETTINGS_KEY = 'kbk_settings';
-const SEEN_KEY_PREFIX = 'kbk_seen_confirmed_';
-const MY_TX_KEY = 'kbk_my_tx';
-const DEFAULT_SETTINGS = { tap: true, vibrate: true, confirm: true, volume: 0.8, theme: 'auto' };
 
-function readStore(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? fallback : JSON.parse(raw);
-  } catch (e) { return fallback; }
+/* ================= Ciri Baharu v3 ================= */
+function escHtml(x) {
+  return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function writeStore(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* abaikan */ }
+function normalizePhone(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.startsWith('0')) d = '6' + d;
+  return d;
 }
-
-const settings = Object.assign({}, DEFAULT_SETTINGS, readStore(SETTINGS_KEY, {}));
-settings.volume = Math.min(1, Math.max(0, Number(settings.volume)));
-if (isNaN(settings.volume)) settings.volume = DEFAULT_SETTINGS.volume;
-
-let audioCtx = null;
-let pendingConfirmSound = false;
-const confirmAudio = new Audio('pembayaran-disahkan.mp3');
-confirmAudio.preload = 'auto';
-
-function getAudioCtx() {
-  if (!audioCtx) {
-    const C = window.AudioContext || window.webkitAudioContext;
-    if (C) audioCtx = new C();
-  }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-  return audioCtx;
+function adminName_() { const pr = getProfileStaff(); return pr ? pr.nama : 'Bendahari'; }
+async function postAction_(payload) {
+  const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+  return res.json();
 }
 
-function buzz(pattern) {
-  if (!settings.vibrate || !navigator.vibrate) return;
-  try { navigator.vibrate(pattern); } catch (e) { /* abaikan */ }
-}
-
-function playTap() {
-  if (!settings.tap || settings.volume <= 0) return;
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  const t = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(1400, t);
-  osc.frequency.exponentialRampToValueAtTime(700, t + 0.035);
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.18 * settings.volume, t + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + 0.05);
-}
-
-function playConfirm() {
-  if (!settings.confirm || settings.volume <= 0) return Promise.resolve(false);
-  confirmAudio.volume = settings.volume;
-  try { confirmAudio.currentTime = 0; } catch (e) { /* abaikan */ }
-  const p = confirmAudio.play();
-  if (!p || !p.then) return Promise.resolve(true);
-  return p.then(() => true).catch(() => false);
-}
-
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add('hidden'), 6000);
-}
-
-// Buka kunci audio pada sentuhan pertama (syarat pelayar)
-document.addEventListener('pointerdown', function unlock() {
-  getAudioCtx();
-  confirmAudio.muted = true;
-  const p = confirmAudio.play();
-  const done = () => { confirmAudio.pause(); confirmAudio.currentTime = 0; confirmAudio.muted = false; };
-  if (p && p.then) p.then(done).catch(() => { confirmAudio.muted = false; }); else done();
-  document.removeEventListener('pointerdown', unlock, true);
-}, true);
-
-// Bunyi tertunda (jika app dibuka semula dan pelayar menyekat bunyi automatik)
-document.addEventListener('pointerdown', () => {
-  if (pendingConfirmSound) {
-    pendingConfirmSound = false;
-    playConfirm();
-  }
-}, true);
-
-// Bunyi + getaran sentuhan untuk butang, pautan, pilihan dan kotak semak
-document.addEventListener('click', (e) => {
-  if (e.target.closest && e.target.closest('button, a, select, input[type="checkbox"]')) {
-    playTap();
-    buzz(10);
-  }
-}, true);
-
-function rememberMyTx(ids) {
-  const cur = readStore(MY_TX_KEY, []);
-  writeStore(MY_TX_KEY, Array.from(new Set(cur.concat(ids))).slice(-300));
-}
-
-function checkNewConfirmations() {
-  if (!state.data || !state.profileStaffId) return;
-  const mine = new Set(readStore(MY_TX_KEY, []));
-  const confirmed = state.data.payments.filter(p =>
-    p.status === 'Disahkan' && (p.idStaf === state.profileStaffId || mine.has(p.idTx))
-  );
-  const key = SEEN_KEY_PREFIX + state.profileStaffId;
-  const seen = readStore(key, null);
-  const ids = confirmed.map(p => p.idTx);
-  if (seen === null) { writeStore(key, ids); return; } // kali pertama: rekod asas tanpa bunyi
-
-  const seenSet = new Set(seen);
-  const fresh = confirmed.filter(p => !seenSet.has(p.idTx));
-  if (!fresh.length) return;
-  writeStore(key, Array.from(new Set(seen.concat(ids))));
-
-  const names = Array.from(new Set(fresh.map(p => {
-    const st = state.data.staff.find(x => x.id === p.idStaf);
-    return st && st.id !== state.profileStaffId ? st.nama.split(' ')[0] : '';
-  })));
-  const months = fresh.map(p => MONTHS_MY[p.bulan - 1]).join(', ');
-  const forOthers = names.filter(Boolean).join(', ');
-  showToast(`Bayaran disahkan: ${months}${forOthers ? ' (' + forOthers + ')' : ''}`);
-  buzz([120, 60, 120, 60, 220]);
-  playConfirm().then(ok => { if (!ok && settings.confirm) pendingConfirmSound = true; });
-}
-
-function syncSettingsUi() {
-  document.getElementById('setTapSound').checked = settings.tap;
-  document.getElementById('setVibrate').checked = settings.vibrate;
-  document.getElementById('setConfirmSound').checked = settings.confirm;
-  document.getElementById('setVolume').value = Math.round(settings.volume * 100);
-  document.getElementById('setVolumeText').textContent = Math.round(settings.volume * 100) + '%';
-  document.getElementById('setTheme').value = settings.theme;
-}
-function persistSettings() { writeStore(SETTINGS_KEY, settings); }
-
-document.getElementById('btnOpenSettings').addEventListener('click', () => {
-  syncSettingsUi();
-  document.getElementById('settingsModal').classList.remove('hidden');
-});
-document.getElementById('btnCloseSettings').addEventListener('click', () => {
-  document.getElementById('settingsModal').classList.add('hidden');
-});
-document.getElementById('setTapSound').addEventListener('change', (e) => { settings.tap = e.target.checked; persistSettings(); });
-document.getElementById('setVibrate').addEventListener('change', (e) => { settings.vibrate = e.target.checked; persistSettings(); buzz(40); });
-document.getElementById('setConfirmSound').addEventListener('change', (e) => { settings.confirm = e.target.checked; persistSettings(); });
-document.getElementById('setVolume').addEventListener('input', (e) => {
-  settings.volume = Number(e.target.value) / 100;
-  document.getElementById('setVolumeText').textContent = e.target.value + '%';
-  persistSettings();
-});
-document.getElementById('btnTestConfirm').addEventListener('click', () => {
-  buzz([120, 60, 120, 60, 220]);
-  playConfirm();
-});
-
-// Semak pengesahan baharu secara berkala dan bila app dibawa semula ke depan
-const POLL_INTERVAL_MS = 60000;
-setInterval(() => { if (!document.hidden) fetchDashboardData(); }, POLL_INTERVAL_MS);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchDashboardData(); });
-
-/* ===== Paparan telefon, amaran peribadi, sejarah, tema, pasang app ===== */
-function setMobileView(v) {
-  document.body.dataset.mview = v;
-  document.querySelectorAll('[data-mview-btn]').forEach(function (b) {
-    const on = b.dataset.mviewBtn === v;
-    b.classList.toggle('text-teal-300', on);
-    b.classList.toggle('font-bold', on);
-    b.classList.toggle('text-slate-400', !on);
-  });
-  window.scrollTo(0, 0);
-}
-document.querySelectorAll('[data-mview-btn]').forEach(function (b) {
-  b.addEventListener('click', function () { setMobileView(b.dataset.mviewBtn); });
-});
-
-let firstViewSet = false;
-function renderMobileNav() {
-  const isBend = !!(state.session && state.session.idStaf === BENDAHARI_ID);
-  const rk = isBend || !!state.data.settings.paparRingkasan;
-  const showT = !!state.data.settings.paparTertunggak;
-  document.querySelector('[data-mview-btn="ringkasan"]').classList.toggle('hidden', !rk);
-  document.querySelector('[data-mview-btn="tertunggak"]').classList.toggle('hidden', !showT);
-  document.querySelector('[data-mview-btn="kewangan"]').classList.toggle('hidden', !isBend);
-  if (!firstViewSet) { firstViewSet = true; setMobileView(rk ? 'ringkasan' : 'bayar'); }
-  const cur = document.body.dataset.mview;
-  if ((cur === 'tertunggak' && !showT) || (cur === 'ringkasan' && !rk) || (cur === 'kewangan' && !isBend)) setMobileView('bayar');
-  renderInstallBanner();
-}
-
-function renderAmaran() {
-  const p = getProfileStaff();
-  const info = p && !state.payForOther && state.data.tertunggakPeribadi ? state.data.tertunggakPeribadi[p.id] : null;
-  setHidden('amaranPeribadi', !info);
-  if (!info) return;
-  document.getElementById('amaranBulan').textContent = info.bulan.length;
-  document.getElementById('amaranJumlah').textContent = info.jumlah.toFixed(2);
-  document.getElementById('amaranSenarai').textContent = info.bulan.map(m => MONTHS_MY[m - 1]).join(', ');
-}
-document.getElementById('btnBayarSemuaTertunggak').addEventListener('click', () => {
-  const p = getProfileStaff();
-  const info = p && state.data.tertunggakPeribadi && state.data.tertunggakPeribadi[p.id];
-  if (!info) return;
-  state.selectedMonths = new Set(info.bulan);
-  setMobileView('bayar');
-  renderMonthsAndPayment();
-  document.getElementById('sectionBayaran').scrollIntoView({ behavior: 'smooth' });
-});
-
-function renderHistory() {
-  const t = getActiveTargetStaff();
-  const rows = t ? state.data.payments.filter(p => p.idStaf === t.id).sort((a, b) => b.bulan - a.bulan) : [];
-  document.getElementById('historyList').innerHTML = rows.length ? rows.map(p => `
-    <div class="flex items-center justify-between gap-3 py-2.5">
-      <div class="min-w-0">
-        <p class="font-semibold text-slate-800">${MONTHS_MY[p.bulan - 1]}</p>
-        <p class="text-[11px] text-slate-500">${p.status === 'Disahkan' && p.tarikhSah ? 'Disahkan ' + new Date(p.tarikhSah).toLocaleDateString('ms-MY') : (p.tarikhMasa ? 'Dihantar ' + new Date(p.tarikhMasa).toLocaleDateString('ms-MY') : '-')}</p>
+/* #7 Pengumuman (paparan awam) */
+function renderPengumuman() {
+  const sec = document.getElementById('sectionPengumuman');
+  const list = document.getElementById('pengumumanList');
+  const items = (state.data && state.data.pengumuman) || [];
+  if (!items.length) { sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  list.innerHTML = items.map(a => `
+    <article class="border-b border-slate-100 pb-2.5 last:border-0 last:pb-0">
+      <div class="flex items-baseline justify-between gap-2">
+        <h4 class="text-sm font-bold text-slate-800">${escHtml(a.tajuk)}</h4>
+        <span class="text-[11px] text-slate-400 whitespace-nowrap">${escHtml(a.tarikh)}</span>
       </div>
-      <div class="text-right whitespace-nowrap">
-        <p class="font-bold text-slate-800">RM ${Number(p.jumlah).toFixed(2)}</p>
-        <p class="text-[11px] font-semibold ${p.status === 'Disahkan' ? 'text-emerald-700' : 'text-amber-700'}">${p.status}</p>
-        ${p.status === 'Disahkan' ? `<button type="button" data-resit-png="${esc(p.idTx)}" class="text-[11px] font-semibold text-[#0f2942] underline">Simpan resit</button>` : ''}
-        ${p.resitId ? `<button type="button" data-resit-file="${esc(p.resitId)}" class="text-[11px] font-semibold text-teal-700 underline ml-2">Gambar</button>` : ''}
+      <p class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${escHtml(a.kandungan)}</p>
+    </article>`).join('');
+}
+
+/* #20 Hari lahir bulan ini */
+function renderBirthday() {
+  const sec = document.getElementById('sectionHariLahir');
+  const list = document.getElementById('birthdayList');
+  const now = new Date();
+  const thisMonth = now.getMonth() + 1;
+  const celebrants = (state.data ? state.data.staff : [])
+    .filter(x => x.tarikhLahir && Number(String(x.tarikhLahir).substring(5, 7)) === thisMonth && x.status === 'Aktif')
+    .sort((a, b) => Number(String(a.tarikhLahir).substring(8, 10)) - Number(String(b.tarikhLahir).substring(8, 10)));
+  if (!celebrants.length) { sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  list.innerHTML = celebrants.map(x => {
+    const day = Number(String(x.tarikhLahir).substring(8, 10));
+    return `<div class="flex items-center gap-2.5">
+      <span class="w-9 h-9 rounded-full bg-[#e8f1fa] text-[#004b9b] font-extrabold flex items-center justify-center text-sm flex-shrink-0">${day}</span>
+      <div><p class="font-semibold text-slate-700">${escHtml(x.nama)}</p>
+      <p class="text-[11px] text-slate-400">${day} ${monthNames()[thisMonth - 1]} — ${escHtml(jawatanTanpaGred(x.jawatan))}</p></div>
+    </div>`;
+  }).join('');
+}
+
+/* #17 AJK (paparan awam) */
+function renderAjkPublic() {
+  const list = document.getElementById('ajkList');
+  const items = (state.data && state.data.ajk) || [];
+  if (!items.length) { list.innerHTML = `<p class="text-slate-400">${t('ajk_empty')}</p>`; return; }
+  list.innerHTML = items.map(a => `
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#004b9b]">${escHtml(a.peranan)}</p>
+        <p class="font-semibold text-slate-700">${escHtml(a.nama)}</p>
       </div>
-    </div>`).join('') : '<p class="py-3 text-slate-500">Tiada rekod bayaran untuk tahun ini.</p>';
+      ${a.telefon ? `<a href="https://wa.me/${normalizePhone(a.telefon)}" target="_blank" rel="noopener" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg flex-shrink-0">WhatsApp</a>` : ''}
+    </div>`).join('');
 }
 
-const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() {
-  const dark = settings.theme === 'dark' || (settings.theme !== 'light' && darkMq.matches);
-  document.documentElement.classList.toggle('dark', dark);
-  Chart.defaults.color = dark ? '#94a3b8' : '#475569';
-  Chart.defaults.borderColor = dark ? '#1e3350' : '#e2e8f0';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1420' : '#0f2942';
-  if (state.data) { state.chartSig = ''; renderAll(); }
-}
-darkMq.addEventListener('change', applyTheme);
-document.getElementById('setTheme').addEventListener('change', (e) => {
-  settings.theme = e.target.value;
-  persistSettings();
-  applyTheme();
-});
-
-let deferredInstall = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; setHidden('btnInstallApp', false); });
-window.addEventListener('appinstalled', () => setHidden('btnInstallApp', true));
-document.getElementById('btnInstallApp').addEventListener('click', async () => {
-  if (!deferredInstall) return;
-  deferredInstall.prompt();
-  await deferredInstall.userChoice;
-  deferredInstall = null;
-  setHidden('btnInstallApp', true);
-});
-
-setMobileView('bayar');
-applyTheme();
-
-/* ===== Log masuk ahli, profil, pengeluaran ===== */
-const SESSION_KEY = 'kbk_session';
-const BENDAHARI_ID = 'STF017';
-let authStaff = [];
-let authChoice = '';
-let authRegistered = false;
-
-function setSession(s) {
-  state.session = s;
-  if (s) writeStore(SESSION_KEY, s);
-  else { try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* abaikan */ } }
-}
-function authErr(msg) {
-  document.getElementById('authErr').textContent = msg;
-  setHidden('authErr', !msg);
-}
-function setAuthStep(n) {
-  setHidden('authStep1', n !== 1);
-  setHidden('authStep2', n !== 2);
-}
-function gredInfo(jawatan) {
-  const m = /\b(UG|U|W|N|H)\s*(\d+)\b/i.exec(jawatan || '');
-  if (!m) return null;
-  return { kod: m[1].toUpperCase() + m[2], no: Number(m[2]) };
-}
-// Kumpulan ikut nombor gred: sama nombor = sama kumpulan (huruf dikekalkan), 9 ke atas digabung
-function kumpulanGred(jawatan) {
-  const g = gredInfo(jawatan);
-  if (!g) return 'lain';
-  return g.no >= 9 ? '9+' : String(g.no);
-}
-function labelKumpulan(key, list) {
-  if (key === 'lain') return 'Tiada gred';
-  const kods = [...new Set(list.filter(s => kumpulanGred(s.jawatan) === key).map(s => gredInfo(s.jawatan)))].sort((a, b) => a.no - b.no || a.kod.localeCompare(b.kod)).map(g => g.kod);
-  return (key === '9+' ? 'Gred 9 ke atas' : `Gred ${key}`) + ` (${kods.join(', ')})`;
-}
-function susunKumpulan(a, b) {
-  const x = a === 'lain' ? 99 : (a === '9+' ? 9 : Number(a));
-  const y = b === 'lain' ? 99 : (b === '9+' ? 9 : Number(b));
-  return x - y;
-}
-let authPilihan = '';
-
-function authFilterList() {
-  const g = document.getElementById('authGred').value;
-  const q = document.getElementById('authCari').value.trim().toLowerCase();
-  const list = authStaff.filter(s => (!g || kumpulanGred(s.jawatan) === g) && (!q || s.nama.toLowerCase().includes(q)));
-  document.getElementById('authSenarai').innerHTML = list.length ? list.map(s => {
-    const on = s.id === authPilihan;
-    return `<button type="button" data-id="${esc(s.id)}" class="w-full text-left px-3 py-2.5 ${on ? 'bg-teal-700 text-white' : 'text-slate-200 hover:bg-[#15233a]'}">
-      <span class="block text-sm font-semibold">${esc(s.nama)}</span>
-      <span class="block text-[11px] ${on ? 'text-teal-100' : 'text-slate-400'}">${esc(s.jawatan)}</span></button>`;
-  }).join('') : '<p class="px-3 py-4 text-xs text-slate-400">Tiada nama sepadan.</p>';
-  document.getElementById('authNext').disabled = !list.some(s => s.id === authPilihan);
-}
-async function showAuthGate() {
-  hideSplash();
-  setHidden('authGate', false);
-  setAuthStep(1);
-  authErr('');
-  if (!GAS_CONFIGURED) return authErr('URL Google Apps Script belum ditetapkan dalam app.js.');
-  try {
-    const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'listAhli' }) });
-    authStaff = (await res.json()).staff || [];
-    const kumpulan = [...new Set(authStaff.map(x => kumpulanGred(x.jawatan)))].sort(susunKumpulan);
-    document.getElementById('authGred').innerHTML = '<option value="">Semua Gred</option>' + kumpulan.map(k => `<option value="${k}">${esc(labelKumpulan(k, authStaff))}</option>`).join('');
-    authFilterList();
-  } catch (e) { authErr('Tidak dapat berhubung dengan pelayan. Cuba lagi.'); }
-}
-document.getElementById('authGred').addEventListener('change', authFilterList);
-document.getElementById('authSenarai').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-id]');
-  if (b) { authPilihan = b.dataset.id; authFilterList(); }
-});
-document.getElementById('authCari').addEventListener('input', authFilterList);
-document.getElementById('authNext').addEventListener('click', async () => {
-  authChoice = authPilihan;
-  if (!authChoice) return;
-  const nama = (authStaff.find(s => s.id === authChoice) || {}).nama || '';
-  try {
-    const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'accountStatus', idStaf: authChoice }) });
-    authRegistered = !!(await res.json()).registered;
-  } catch (e) { return authErr('Tidak dapat berhubung dengan pelayan. Cuba lagi.'); }
-  document.getElementById('authNama').textContent = nama;
-  document.getElementById('authTitle').textContent = authRegistered ? 'Log Masuk Ahli' : 'Daftar PIN Pertama Kali';
-  document.getElementById('authSub').textContent = authRegistered ? 'Masukkan PIN anda.' : 'Cipta PIN 4 hingga 6 digit untuk akaun anda.';
-  setHidden('authPin2', authRegistered);
-  document.getElementById('authSubmit').textContent = authRegistered ? 'Log Masuk' : 'Daftar & Masuk';
-  document.getElementById('authPin').value = '';
-  document.getElementById('authPin2').value = '';
-  authErr('');
-  setAuthStep(2);
-});
-document.getElementById('authBack').addEventListener('click', () => { authErr(''); setAuthStep(1); });
-document.getElementById('authSubmit').addEventListener('click', async () => {
-  const pin = document.getElementById('authPin').value.trim();
-  const pin2 = document.getElementById('authPin2').value.trim();
-  if (!/^\d{4,6}$/.test(pin)) return authErr('PIN mesti 4 hingga 6 digit.');
-  if (!authRegistered && pin !== pin2) return authErr('PIN tidak sepadan.');
-  const btn = document.getElementById('authSubmit');
+/* #19 Peti cadangan tanpa nama — tiada maklumat profil dihantar */
+document.getElementById('btnSubmitCadangan').addEventListener('click', async () => {
+  const mesej = document.getElementById('cadanganMesej').value.trim();
+  if (!mesej) return alert(t('sugg_ph'));
+  const btn = document.getElementById('btnSubmitCadangan');
   btn.disabled = true;
   try {
-    const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: authRegistered ? 'loginPin' : 'daftarPin', idStaf: authChoice, pin }) });
-    const json = await res.json();
-    if (!json.ok) return authErr(json.message);
-    setSession({ token: json.token, idStaf: json.idStaf });
-    state.profileStaffId = json.idStaf;
-    setHidden('authGate', true);
-    fetchDashboardData();
-  } catch (e) { authErr('Tidak dapat berhubung dengan pelayan. Cuba lagi.'); }
-  finally { btn.disabled = false; }
-});
-document.getElementById('btnOpenProfileModal').addEventListener('click', () => {
-  if (!confirm('Log keluar dari akaun ini?')) return;
-  const tok = state.session && state.session.token;
-  if (tok) fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'logout', token: tok }) }).catch(() => {});
-  setSession(null);
-  state.profileStaffId = '';
-  state.adminPin = '';
-  state.data = null;
-  document.getElementById('adminPanel').classList.add('hidden');
-  showAuthGate();
-});
-
-function renderProfilSaya() {
-  const p = getProfileStaff();
-  setHidden('profilSaya', !p);
-  if (!p) return;
-  const mine = state.data.payments.filter(x => x.idStaf === p.id);
-  const sah = new Set(mine.filter(x => x.status === 'Disahkan').map(x => x.bulan)).size;
-  const semak = new Set(mine.filter(x => x.status === 'Menunggu Semakan').map(x => x.bulan)).size;
-  const tg = state.data.tertunggakPeribadi && state.data.tertunggakPeribadi[p.id] ? state.data.tertunggakPeribadi[p.id].bulan.length : 0;
-  document.getElementById('profilNama').textContent = p.nama;
-  document.getElementById('profilMeta').textContent = `${p.jawatan} · RM ${p.kadar} sebulan`;
-  document.getElementById('profilSah').textContent = sah;
-  document.getElementById('profilSemak').textContent = semak;
-  document.getElementById('profilTg').textContent = tg;
-}
-
-function renderPengeluaran() {
-  const isBend = !!(state.session && state.session.idStaf === BENDAHARI_ID && state.data);
-  setHidden('sectionPengeluaran', !isBend);
-  if (!isBend) return;
-  const rows = (state.data.adminAliran || []).filter(a => a.jenis === aliranJenis);
-  document.getElementById('pgList').innerHTML = rows.length ? rows.map(a => `
-    <div class="flex items-center justify-between gap-3 py-2.5">
-      <div class="min-w-0">
-        <p class="font-semibold text-slate-800 truncate">${esc(a.perkara)}</p>
-        <p class="text-[11px] text-slate-500">${a.tarikh} · ${esc(a.kategori)}</p>
-      </div>
-      <div class="flex items-center gap-3 whitespace-nowrap">
-        <span class="font-bold text-rose-700">RM ${Number(a.jumlah).toFixed(2)}</span>
-        ${a.resitId ? `<button type="button" data-resit="${esc(a.resitId)}" class="text-[11px] font-semibold text-[#0f2942] underline">Lihat resit</button>` : ''}
-      </div>
-    </div>`).join('') : '<p class="py-3 text-slate-500">Tiada rekod pengeluaran.</p>';
-}
-document.getElementById('pgList').addEventListener('click', async (e) => {
-  const id = e.target.dataset.resit;
-  if (!id) return;
-  const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'getResit', token: state.session.token, idResit: id }) });
-  const json = await res.json();
-  if (!json.ok) return alert(json.message);
-  document.getElementById('resitImg').src = `data:${json.mime};base64,${json.base64}`;
-  setHidden('resitPreview', false);
-});
-
-function compressImage(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 1280 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(img.src);
-      resolve(c.toDataURL('image/jpeg', 0.8).split(',')[1]);
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
-}
-document.getElementById('formPengeluaran').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const file = document.getElementById('pgResit').files[0];
-  if (!file && aliranJenis === 'Keluar') return alert('Sila muat naik gambar resit.');
-  const btn = e.target.querySelector('button[type="submit"]');
-  btn.disabled = true;
-  try {
-    const profile = getProfileStaff();
-    const body = {
-      action: 'adminAddAliran', token: state.session.token,
-      tarikh: document.getElementById('pgTarikh').value, jenis: aliranJenis,
-      kategori: document.getElementById('pgKategori').value,
-      perkara: document.getElementById('pgPerkara').value.trim(),
-      jumlah: document.getElementById('pgJumlah').value,
-      adminName: profile ? profile.nama : 'Bendahari',
-      resitBase64: file ? await compressImage(file) : '', resitMime: 'image/jpeg'
-    };
-    const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(body) });
-    const json = await res.json();
+    const json = await postAction_({ action: 'submitCadangan', kategori: document.getElementById('cadanganKategori').value, mesej });
     alert(json.message);
-    if (json.ok) { e.target.reset(); fetchDashboardData(); }
-  } catch (err) { alert('Gagal menghantar pengeluaran. Cuba lagi.'); }
-  finally { btn.disabled = false; }
+    if (json.ok) document.getElementById('cadanganMesej').value = '';
+  } catch (e) { alert(t('server_error')); }
+  btn.disabled = false;
 });
 
-function bootAuth() {
-  state.session = readStore(SESSION_KEY, null);
-  if (state.session && state.session.token) {
-    state.profileStaffId = state.session.idStaf;
-    fetchDashboardData();
-  } else {
-    showAuthGate();
+/* #2 Toggle prestasi jawatan / gred */
+function setPerfMode_(mode) {
+  state.perfMode = mode;
+  const bj = document.getElementById('btnPerfJawatan'), bg = document.getElementById('btnPerfGred');
+  const on = 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#004b9b] text-white';
+  const off = 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300';
+  bj.className = mode === 'jawatan' ? on : off;
+  bg.className = mode === 'gred' ? on : off;
+  if (state.data) {
+    const activeStaff = state.data.staff.filter(x => x.status === 'Aktif');
+    renderJawatanPerformance(activeStaff, state.data.payments, getReferenceMonthLimit(state.year));
   }
 }
+document.getElementById('btnPerfJawatan').addEventListener('click', () => setPerfMode_('jawatan'));
+document.getElementById('btnPerfGred').addEventListener('click', () => setPerfMode_('gred'));
 
-/* ===== Templat peringatan, resit ahli, tab Masuk ===== */
-const DEFAULT_WA_REMINDER = [
-  'Assalamualaikum {nama},',
-  'Makluman daripada Bendahari Kelab Budaya Korporat {tahun}: yuran anda untuk {bulan} masih belum dijelaskan (RM {jumlah}).',
-  'Sila buat bayaran dan hantar resit kepada {bendahari}.',
-  'Imej QR bayaran: {pautanQr}',
-  'Terima kasih.'
-].join('\n');
-const KATEGORI_KELUAR = ['Jamuan', 'Pertandingan', 'Kebajikan / Sumbangan', 'Hadiah / Cenderamata', 'Operasi / Lain-lain'];
-const KATEGORI_MASUK = ['Sumbangan', 'Yuran Lain', 'Lain-lain'];
-let aliranJenis = 'Keluar';
-
-function buatMesejPeringatan(r) {
-  const cfg = state.data.settings;
-  return buildWhatsappText(cfg.waReminderTemplate || DEFAULT_WA_REMINDER, {
-    nama: r.nama, jawatan: r.jawatan, bulan: r.bulan.map(m => MONTHS_MY[m - 1]).join(', '),
-    jumlah: r.jumlah.toFixed(2), tahun: String(state.year), bendahari: cfg.namaBendahari || '', pautanQr: cfg.qrImageUrl || ''
+/* #1 Tunggakan + peringatan WhatsApp (admin) */
+function renderArrears() {
+  const container = document.getElementById('arrearsList');
+  if (!container || !state.data) return;
+  const refMonth = getReferenceMonthLimit(state.year);
+  document.getElementById('arrearsMonthLabel').textContent = `${monthNames()[refMonth - 1]} ${state.year}`;
+  const rows = [];
+  state.data.staff.filter(x => x.status === 'Aktif' && !x.dikecualikan.includes(refMonth)).forEach(x => {
+    const rec = state.data.payments.find(p => p.idStaf === x.id && p.bulan === refMonth);
+    if (rec && rec.status === 'Disahkan') return;
+    rows.push({ staff: x, pending: !!(rec && rec.status === 'Menunggu Semakan') });
+  });
+  if (!rows.length) { container.innerHTML = `<p class="text-emerald-700 font-semibold">${t('arrears_none')}</p>`; return; }
+  container.innerHTML = '';
+  rows.forEach(({ staff: x, pending }) => {
+    const phone = normalizePhone(x.telefon);
+    const msg = `Assalamualaikum ${x.nama}, peringatan mesra daripada Kelab Budaya Korporat KP Bandar Mentakab: bayaran yuran bagi bulan ${MONTHS_MY[refMonth - 1]} ${state.year} sebanyak RM${x.kadar} masih belum direkodkan. Mohon jasa baik membuat bayaran dan menghantar resit. Terima kasih.`;
+    const row = document.createElement('div');
+    row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.innerHTML = `
+      <div>
+        <p class="font-semibold text-slate-700">${escHtml(x.nama)}</p>
+        <p class="text-[11px] text-slate-400">${escHtml(x.jawatan)} — RM${x.kadar}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        ${pending ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">${t('status_pending')}</span>` :
+          (phone ? `<a href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg">${t('remind_btn')}</a>`
+                 : `<span class="text-slate-400 font-medium">${t('no_phone')}</span>`)}
+      </div>`;
+    container.appendChild(row);
   });
 }
-document.getElementById('adminArrearsTableBody').addEventListener('click', (e) => {
-  const list = (state.data && state.data.tertunggak) || [];
-  const wa = e.target.dataset.wa, sal = e.target.dataset.salin;
-  if (wa === undefined && sal === undefined) return;
-  const text = buatMesejPeringatan(list[Number(wa !== undefined ? wa : sal)]);
-  if (wa !== undefined) return window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-  navigator.clipboard.writeText(text).then(() => alert('Mesej peringatan telah disalin.')).catch(() => alert('Gagal menyalin. Sila cuba lagi.'));
+
+/* #3 Laporan suku tahun (admin) */
+function buildReportHtml_() {
+  const q = Number(document.getElementById('laporanSuku').value);
+  const { summary, payments } = state.data;
+  const start = (q - 1) * 3;
+  const idx = [start, start + 1, start + 2];
+  const sum = arr => idx.reduce((a, i) => a + (arr[i] || 0), 0);
+  const masukQ = sum(summary.monthlyMasuk), keluarQ = sum(summary.monthlyKeluar);
+  let bakiAwalQ = summary.bakiPermulaan;
+  for (let i = 0; i < start; i++) bakiAwalQ += (summary.monthlyMasuk[i] || 0) - (summary.monthlyKeluar[i] || 0);
+  const yuranQ = payments.filter(p => p.status === 'Disahkan' && idx.includes(p.bulan - 1)).reduce((a, p) => a + p.jumlah, 0);
+  const lainMasukQ = masukQ - yuranQ;
+  const bakiAkhirQ = bakiAwalQ + masukQ - keluarQ;
+  const katQ = {};
+  (state.data.adminAliran || []).filter(a => a.jenis === 'Keluar' && idx.includes(new Date(a.tarikh).getMonth()))
+    .forEach(a => { katQ[a.kategori] = (katQ[a.kategori] || 0) + Number(a.jumlah); });
+  const rm = n => 'RM ' + Number(n).toFixed(2);
+  const katRows = Object.entries(katQ).map(([k, v]) => `<tr><td style="padding:4px 8px 4px 24px;">${escHtml(k)}</td><td style="padding:4px 8px;text-align:right;">${rm(v)}</td></tr>`).join('');
+  return `
+    <div style="font-family:Georgia,'Times New Roman',serif;color:#0a2a52;">
+      <p style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#004b9b;margin:0;">Kementerian Kesihatan Malaysia</p>
+      <h2 style="margin:2px 0;">Klinik Pergigian Bandar Mentakab — Kelab Budaya Korporat</h2>
+      <h3 style="margin:2px 0 12px;">Laporan Kewangan Suku Tahun ${q} / Quarterly Financial Report Q${q} — ${state.year}</h3>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <tr style="background:#e8f1fa;"><td style="padding:6px 8px;font-weight:bold;">Baki Awal Suku / Opening Balance</td><td style="padding:6px 8px;text-align:right;font-weight:bold;">${rm(bakiAwalQ)}</td></tr>
+      <tr><td style="padding:6px 8px;">Yuran Bulanan Disahkan / Confirmed Monthly Fees</td><td style="padding:6px 8px;text-align:right;">${rm(yuranQ)}</td></tr>
+      <tr><td style="padding:6px 8px;">Lain-lain Masuk / Other Income</td><td style="padding:6px 8px;text-align:right;">${rm(lainMasukQ)}</td></tr>
+      <tr><td style="padding:6px 8px;">Jumlah Perbelanjaan Keluar / Total Expenses</td><td style="padding:6px 8px;text-align:right;">${rm(keluarQ)}</td></tr>
+      ${katRows}
+      <tr style="background:#004b9b;color:#fff;"><td style="padding:6px 8px;font-weight:bold;">Baki Akhir Suku / Closing Balance</td><td style="padding:6px 8px;text-align:right;font-weight:bold;">${rm(bakiAkhirQ)}</td></tr>
+    </table>
+    <p style="font-size:11px;color:#64748b;margin-top:10px;">Dijana pada / Generated on ${new Date().toLocaleDateString('ms-MY')} oleh / by ${escHtml(adminName_())} (Bendahari / Treasurer)</p>`;
+}
+document.getElementById('btnGenerateReport').addEventListener('click', () => {
+  if (!state.data) return;
+  state.reportHtml = buildReportHtml_();
+  document.getElementById('laporanPreview').innerHTML = state.reportHtml;
+});
+document.getElementById('btnPrintReport').addEventListener('click', () => {
+  if (!state.reportHtml) document.getElementById('btnGenerateReport').click();
+  const w = window.open('', '_blank');
+  w.document.write(`<html><head><title>Laporan Suku Tahun</title></head><body>${state.reportHtml}</body></html>`);
+  w.document.close();
+  w.focus();
+  w.print();
 });
 
-async function simpanResitPng(p) {
-  const st = state.data.staff.find(x => x.id === p.idStaf) || {};
-  const c = document.createElement('canvas');
-  c.width = 800; c.height = 1000;
-  const g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 800, 1000);
-  g.fillStyle = '#0f2942'; g.fillRect(0, 0, 800, 150);
-  g.fillStyle = '#ffffff'; g.font = 'bold 34px sans-serif'; g.fillText('Kelab Budaya Korporat 2027-2029', 40, 70);
-  g.font = '24px sans-serif'; g.fillText('Klinik Pergigian Bandar Mentakab', 40, 115);
-  g.fillStyle = '#0f2942'; g.font = 'bold 30px sans-serif'; g.fillText('RESIT BAYARAN YURAN', 40, 220);
-  const rows = [
-    ['No. Rujukan', p.idTx], ['Nama', st.nama || ''], ['Jawatan', st.jawatan || ''],
-    ['Bulan', `${MONTHS_MY[p.bulan - 1]} ${p.tahun}`], ['Jumlah', `RM ${Number(p.jumlah).toFixed(2)}`],
-    ['Status', 'Disahkan'], ['Tarikh sah', p.tarikhSah ? new Date(p.tarikhSah).toLocaleDateString('ms-MY') : '-'],
-    ['Bendahari', state.data.settings.namaBendahari || '']
-  ];
-  rows.forEach((r, i) => {
-    const y = 290 + i * 70;
-    g.fillStyle = '#64748b'; g.font = '22px sans-serif'; g.fillText(r[0], 40, y);
-    g.fillStyle = '#0f172a'; g.font = 'bold 24px sans-serif'; g.fillText(String(r[1]), 300, y);
+/* #7 Admin: pengumuman */
+function renderAdminPengumuman() {
+  const list = document.getElementById('adminPengumumanList');
+  if (!list || !state.data) return;
+  const items = state.data.pengumuman || [];
+  list.innerHTML = items.length ? '' : '<p class="text-slate-400">—</p>';
+  items.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.innerHTML = `<div><p class="font-bold text-slate-700">${escHtml(a.tajuk)} <span class="font-normal text-slate-400">(${escHtml(a.tarikh)})</span></p><p class="text-slate-500 whitespace-pre-line">${escHtml(a.kandungan)}</p></div>`;
+    const del = document.createElement('button');
+    del.className = 'text-rose-600 hover:underline font-semibold flex-shrink-0';
+    del.textContent = t('delete_btn');
+    del.addEventListener('click', async () => {
+      if (!confirm('Padam pengumuman ini?')) return;
+      const json = await postAction_({ action: 'adminDeletePengumuman', pin: state.adminPin, id: a.id, adminName: adminName_() });
+      alert(json.message);
+      if (json.ok) fetchDashboardData();
+    });
+    row.appendChild(del);
+    list.appendChild(row);
   });
-  g.strokeStyle = '#cbd5e1'; g.beginPath(); g.moveTo(40, 900); g.lineTo(760, 900); g.stroke();
-  g.fillStyle = '#64748b'; g.font = '20px sans-serif'; g.fillText('Resit ini dijana oleh sistem kelab.', 40, 940);
-  const a = document.createElement('a');
-  a.href = c.toDataURL('image/png'); a.download = `Resit_${p.idTx}.png`;
-  document.body.appendChild(a); a.click(); a.remove();
 }
-document.getElementById('historyList').addEventListener('click', async (e) => {
-  const d = e.target.dataset;
-  if (d.resitPng) {
-    const p = state.data.payments.find(x => x.idTx === d.resitPng);
-    if (p) simpanResitPng(p);
-    return;
-  }
-  if (d.resitFile) {
-    const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'getResitAhli', token: state.session.token, idResit: d.resitFile }) });
-    const json = await res.json();
-    if (!json.ok) return alert(json.message);
-    document.getElementById('histImg').src = `data:${json.mime};base64,${json.base64}`;
-    setHidden('histPreview', false);
-  }
+document.getElementById('formAddPengumuman').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const json = await postAction_({ action: 'adminAddPengumuman', pin: state.adminPin, tajuk: document.getElementById('pengTajuk').value.trim(), kandungan: document.getElementById('pengKandungan').value.trim(), adminName: adminName_() });
+  alert(json.message);
+  if (json.ok) { e.target.reset(); fetchDashboardData(); }
 });
 
-function setAliranTab(j) {
-  aliranJenis = j;
-  const keluar = j === 'Keluar';
-  const sec = document.getElementById('sectionPengeluaran');
-  sec.classList.toggle('border-rose-600', keluar);
-  sec.classList.toggle('border-blue-600', !keluar);
-  const btn = document.getElementById('btnAliranSimpan');
-  btn.className = `sm:col-span-2 text-white font-semibold py-2.5 rounded-lg ${keluar ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'}`;
-  btn.textContent = keluar ? 'Rekod Pengeluaran' : 'Rekod Duit Masuk';
-  document.getElementById('tabKeluar').className = `py-2.5 rounded-lg font-bold ${keluar ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}`;
-  document.getElementById('tabMasuk').className = `py-2.5 rounded-lg font-bold ${keluar ? 'bg-slate-100 text-slate-700' : 'bg-blue-600 text-white'}`;
-  document.getElementById('pgKategori').innerHTML = (keluar ? KATEGORI_KELUAR : KATEGORI_MASUK).map(k => `<option>${esc(k)}</option>`).join('');
-  document.getElementById('pgResit').required = keluar;
-  renderPengeluaran();
+/* #17 Admin: AJK */
+function renderAdminAjk() {
+  const sel = document.getElementById('ajkSelectStaff');
+  if (!sel || !state.data) return;
+  sel.innerHTML = state.data.staff.map(x => `<option value="${escHtml(x.nama)}" data-telefon="${escHtml(x.telefon || '')}">${escHtml(x.nama)} — ${escHtml(x.jawatan)}</option>`).join('');
+  const list = document.getElementById('adminAjkList');
+  const items = state.data.ajk || [];
+  list.innerHTML = items.length ? '' : '<p class="text-slate-400">—</p>';
+  items.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.innerHTML = `<p><span class="font-bold text-[#004b9b]">${escHtml(a.peranan)}</span> — <span class="font-semibold text-slate-700">${escHtml(a.nama)}</span> <span class="text-slate-400">${escHtml(a.telefon || '')}</span></p>`;
+    const actions = document.createElement('div');
+    actions.className = 'flex gap-2 flex-shrink-0';
+    const edit = document.createElement('button');
+    edit.className = 'text-[#004b9b] hover:underline font-semibold'; edit.textContent = t('edit_btn');
+    edit.addEventListener('click', () => {
+      document.getElementById('ajkEditId').value = a.id;
+      document.getElementById('ajkPeranan').value = a.peranan;
+      document.getElementById('ajkSelectStaff').value = a.nama;
+      document.getElementById('ajkTelefon').value = a.telefon || '';
+      document.getElementById('ajkTurutan').value = a.turutan;
+    });
+    const del = document.createElement('button');
+    del.className = 'text-rose-600 hover:underline font-semibold'; del.textContent = t('delete_btn');
+    del.addEventListener('click', async () => {
+      if (!confirm('Padam rekod AJK ini?')) return;
+      const json = await postAction_({ action: 'adminDeleteAjk', pin: state.adminPin, idAjk: a.id, adminName: adminName_() });
+      alert(json.message);
+      if (json.ok) fetchDashboardData();
+    });
+    actions.appendChild(edit); actions.appendChild(del);
+    row.appendChild(actions);
+    list.appendChild(row);
+  });
 }
-document.getElementById('tabKeluar').addEventListener('click', () => setAliranTab('Keluar'));
-document.getElementById('tabMasuk').addEventListener('click', () => setAliranTab('Masuk'));
-setAliranTab('Keluar');
-
-/* ===== Banner pasang app (Android & iOS) ===== */
-const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isAppPasang = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-function renderInstallBanner() {
-  const tutup = localStorage.getItem('kbk_install_tutup') === '1';
-  setHidden('installBanner', tutup || isAppPasang || !state.session);
-  setHidden('installIos', !isIosDevice);
-  setHidden('installAndroid', isIosDevice);
-}
-document.getElementById('btnTutupInstall').addEventListener('click', () => {
-  try { localStorage.setItem('kbk_install_tutup', '1'); } catch (e) { /* abaikan */ }
-  renderInstallBanner();
+document.getElementById('ajkSelectStaff').addEventListener('change', (e) => {
+  const tel = e.target.selectedOptions[0] ? (e.target.selectedOptions[0].dataset.telefon || '') : '';
+  if (tel) document.getElementById('ajkTelefon').value = tel;
+});
+document.getElementById('formSaveAjk').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const json = await postAction_({ action: 'adminSaveAjk', pin: state.adminPin, idAjk: document.getElementById('ajkEditId').value, peranan: document.getElementById('ajkPeranan').value, nama: document.getElementById('ajkSelectStaff').value, telefon: document.getElementById('ajkTelefon').value.trim(), turutan: document.getElementById('ajkTurutan').value, adminName: adminName_() });
+  alert(json.message);
+  if (json.ok) { document.getElementById('ajkEditId').value = ''; e.target.reset(); document.getElementById('ajkTurutan').value = 99; fetchDashboardData(); }
 });
 
-bootAuth();
+/* #19 Admin: cadangan ahli */
+function renderAdminCadangan() {
+  const list = document.getElementById('adminCadanganList');
+  if (!list || !state.data) return;
+  const items = state.data.cadangan || [];
+  list.innerHTML = items.length ? '' : '<p class="text-slate-400">—</p>';
+  items.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+    row.innerHTML = `<div><p class="font-bold text-slate-700">${escHtml(c.kategori)} <span class="font-normal text-slate-400">(${escHtml(c.tarikh)})</span></p><p class="text-slate-600 whitespace-pre-line">${escHtml(c.mesej)}</p></div>`;
+    const del = document.createElement('button');
+    del.className = 'text-rose-600 hover:underline font-semibold flex-shrink-0';
+    del.textContent = t('delete_btn');
+    del.addEventListener('click', async () => {
+      if (!confirm('Padam cadangan ini?')) return;
+      const json = await postAction_({ action: 'adminDeleteCadangan', pin: state.adminPin, id: c.id, adminName: adminName_() });
+      alert(json.message);
+      if (json.ok) fetchDashboardData();
+    });
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+document.getElementById('btnLangMs').addEventListener('click', () => { state.lang = 'ms'; localStorage.setItem('kbk_lang', 'ms'); applyLanguage(); });
+document.getElementById('btnLangEn').addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('kbk_lang', 'en'); applyLanguage(); });
+document.getElementById('btnDarkToggle').addEventListener('click', () => {
+  state.dark = !state.dark;
+  localStorage.setItem('kbk_dark', state.dark ? '1' : '0');
+  applyDarkMode();
+  if (state.data) renderCharts(state.data.summary);
+});
+
+applyDarkMode();
+applyLanguage();
+fetchDashboardData();

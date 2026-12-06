@@ -4,28 +4,49 @@ Pakej ini mengandungi kod penuh untuk sistem bayaran bulanan dan aliran tunai ke
 - `Code.gs` — Backend Google Apps Script + pembina pangkalan data Google Sheets (66 staf gabungan PKPDTB & KP Bandar Mentakab).
 - `index.html` — Antaramuka dashboard responsif (PC, Android, iOS).
 - `app.js` — Logik profil pengguna, bayaran berbilang bulan, bayaran bagi pihak rakan lain, pautan WhatsApp Bendahari (+60 19-533 4020), graf Chart.js, dan panel Admin.
+- `logo.png` — Logo Kelab KPM (dipaparkan dalam bingkai squircle — sedikit petak, sedikit bulat).
 - `manifest.json` & `sw.js` — Konfigurasi Progressive Web App (PWA).
-- `logo.png`, `logo-emblem.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png` — Logo dan ikon app (logo rasmi kelab 2027-2029; `logo.png` = logo penuh, `logo-emblem.png` = lambang sahaja).
+
+## Apa Yang Baharu (Kemaskini Dis 2026)
+- **Tema putih & biru rasmi** (`#004b9b`) di seluruh app — sidebar putih, kad putih, tiada lagi tema gelap/teal lama. Warna helaian Google Sheets dalam `Code.gs` turut diselaraskan.
+- **Kumpulan gred disatukan:** Gred **1–4** sekali, **5–8** sekali, **9 ke atas** sekali (tidak lagi diasingkan satu-satu).
+  - Gred dibaca daripada kod jawatan (cth: UG14, UG9, U7, W5, N2, N1, H1).
+  - Jawatan tanpa nombor gred dipadankan mengikut skim: Pegawai Pergigian → 9+, Juruterapi/Juruteknologi Pergigian & Penolong Akauntan → 5–8, jawatan pembantu/pemandu → 1–4.
+- **Aliran pilih nama baharu:** Pilih **kumpulan gred dahulu** (Langkah 1), senarai **nama di bawahnya** (Langkah 2) hanya aktif selepas gred dipilih — di skrin Log Masuk Ahli dan di mod "Bayar bagi pihak rakan lain".
+- **Log masuk lebih rasmi:** Kepala biru rasmi Kementerian Kesihatan Malaysia + logo kelab, lencana "Sistem Rasmi Kelab", untuk Log Masuk Ahli dan Log Masuk Bendahari.
+- **Dwi-bahasa BM/EN:** Toggle **BM | EN** di bar atas — menukar keseluruhan antara muka termasuk nama bulan.
+- **Dark mode:** Butang ikon **bulan & bintang** di bar atas (bertukar ikon matahari apabila aktif). Pilihan bahasa & dark mode disimpan pada peranti.
+
+## Kemaskini v3 (Ciri Baharu — Dis 2026)
+- **#1 Tunggakan & Peringatan (tab Admin):** Senarai ahli aktif belum lunas bulan rujukan, dengan butang **WhatsApp Peringatan** siap mesej. Memerlukan nombor telefon ahli — isi melalui **Senarai Ahli > Edit** (lajur baharu `No_Telefon` dalam helaian Ahli; nombor hanya dihantar ke paparan Admin, bukan awam). Ahli berstatus "Menunggu Semakan" ditanda, tidak dihantar peringatan.
+- **#2 Prestasi Mengikut Gred:** Panel Prestasi kini ada toggle **Mengikut Jawatan / Mengikut Gred** (band 1–4, 5–8, 9+).
+- **#3 Laporan Suku Tahun (tab Admin):** Pilih Q1–Q4, jana laporan kewangan rasmi (baki awal suku, yuran disahkan, lain-lain masuk, perbelanjaan ikut kategori, baki akhir suku) dan **Cetak / PDF**.
+- **#7 Pengumuman Kelab:** Papan pengumuman di dashboard; Admin terbit/padam melalui tab Pengumuman (helaian baharu `Pengumuman`).
+- **#17 Jawatankuasa (AJK):** Kad AJK di dashboard dengan butang WhatsApp; Admin urus melalui tab AJK (helaian baharu `AJK`, dimulakan dengan Bendahari sahaja — tambah AJK lain di panel Admin).
+- **#19 Peti Cadangan Tanpa Nama:** Ahli hantar cadangan tanpa nama direkodkan (helaian baharu `Cadangan`); Admin baca/padam melalui tab Cadangan Ahli.
+- **#20 Hari Lahir Ahli:** Widget "Sambutan Hari Lahir Bulan Ini" di dashboard (papar hari & bulan sahaja). Tarikh lahir diisi melalui **Senarai Ahli > Edit** (lajur baharu `Tarikh_Lahir`).
+
+**Penting untuk deployment sedia ada:** Selepas ganti `Code.gs`, jalankan `setupDatabase()` **sekali lagi** dalam Apps Script — ia selamat (tidak menggandakan data) dan akan cipta helaian/lajur baharu v3. Kemudian *Deploy > New deployment* untuk Web App.
 
 ## Langkah Ringkas
 1. Cipta Google Sheet baharu, buka **Extensions > Apps Script**, tampal `Code.gs`, jalankan `setupDatabase()`, dan *Deploy* sebagai **Web app** (`Execute as: Me`, `Who has access: Anyone`).
 2. Salin *Web app URL* dan gantikan `TAMPAL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI` di baris pertama `app.js`.
-3. Muat naik **semua fail** (termasuk gambar logo/ikon) ke Cloudflare Pages atau Netlify.
+3. Muat naik `index.html`, `app.js`, `logo.png`, `manifest.json`, dan `sw.js` ke Cloudflare Pages atau Netlify.
 
-## Tukar Logo
-Gantikan `logo.png` (skrin pemuatan), `logo-emblem.png` (sidebar) dan fail ikon (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`) dengan nama fail yang sama. Naikkan `CACHE_NAME` dalam `sw.js` (cth `kbk-kpm-v6`) supaya peranti lama mengambil logo baharu.
+## Nota v3.1 (6 Dis 2026)
+- Betulkan kontras dark mode: tajuk biru gelap (#0a2a52) dan nilai jenama (#004b9b) kini cerah atas latar gelap; kotak cerah #f4f7fb/#e8f1fa digelapkan supaya teks kekal boleh dibaca.
+- Cache PWA dinaikkan ke kbk-kpm-v3-1.
 
-## Bunyi & Getaran
-Ikon gear di header membuka Tetapan (bunyi sentuhan, getaran, bunyi bayaran disahkan, kelantangan). Bunyi pengesahan: `pembayaran-disahkan.mp3`. App menyemak pelayan setiap 60 saat dan bila dibawa semula ke depan.
+## Nota v3.2 (6 Dis 2026)
+- Log masuk & bayar bagi pihak rakan: senarai nama dipapar terus (gred kini penapis pilihan, bukan syarat). Placeholder ditukar kepada "Pilih nama anda".
+- Grid Status Yuran: kotak bulan kini tunjuk nama bulan dan status sahaja, tanpa jumlah RM.
+- Cache PWA dinaikkan ke kbk-kpm-v3-2.
 
-## Tetapan Bendahari (tab Tetapan & QR)
-- **Paparan kepada ahli**: senarai tertunggak (nama, bulan, RM), baki kelab, aliran tunai, pecahan perbelanjaan. Bila dimatikan, data berkenaan tidak dihantar kepada ahli. Bendahari sentiasa nampak semua. Lalai: senarai tertunggak mati, yang lain hidup.
-- **Peraturan**: bulan semasa dikira tertunggak selepas hari ke-N (1–28); tahun mula, aktif dan akhir.
-- **Notis** di dashboard dan **templat mesej WhatsApp** (`{bendahari} {nama} {jawatan} {bulan} {jumlah} {tahun} {rujukan} {catatan}`).
-- Tab **Tertunggak** (admin): senarai penuh + eksport CSV.
-- Tetapan baharu disimpan dalam helaian `Tetapan_Admin` dan dicipta sendiri bila pertama kali disimpan. Tiada perubahan helaian diperlukan.
+## Nota v3.3 (6 Dis 2026)
+- Panel Prestasi Kutipan (Mengikut Jawatan): label jawatan kini tanpa kod gred dan kumpulan sama digabung (cth Pegawai Pergigian UG9 + UG14 + YM menjadi satu baris "Pegawai Pergigian"). Paparan Mengikut Gred kekal seperti biasa.
+- Cache PWA dinaikkan ke kbk-kpm-v3-3.
 
-## Sandaran Mingguan Google Sheet
-1. Buka Apps Script, pilih fungsi `setupWeeklyBackup`, tekan **Run** sekali dan beri kebenaran.
-2. Salinan Sheet dibuat setiap Ahad sekitar 3 pagi ke folder Drive `Sandaran Kelab Budaya Korporat`. 12 salinan terbaru disimpan, yang lebih lama dibuang ke tong sampah Drive.
-3. Selepas menampal `Code.gs` baharu, **Deploy > Manage deployments > Edit > New version** supaya perubahan berkuat kuasa.
+## Nota v3.4 (6 Dis 2026)
+- Log masuk kembali ke pilih gred dahulu: senarai nama disembunyikan sehingga kumpulan gred dipilih (atau "tunjukkan semua gred"), kemudian nama dalam gred itu dipapar.
+- Label jawatan pada Hari Lahir dan Prestasi (Mengikut Jawatan) kini tanpa gred, tanpa "Daerah"/"YM" — cth "Pegawai Pergigian Daerah UG14" menjadi "Pegawai Pergigian".
+- Cache PWA dinaikkan ke kbk-kpm-v3-4.
