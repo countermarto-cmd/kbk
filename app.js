@@ -32,6 +32,16 @@ const I18N = {
     grade_label: 'Gred', grade_9plus: 'Gred 9 ke atas', grade_all: 'atau tunjukkan semua gred', grade_all_option: 'Semua Kumpulan Gred',
     grade_prompt: 'Pilih kumpulan gred dahulu', grade_prompt_name: '— Pilih nama anda —', grade_first_ph: '— Pilih gred dahulu —',
     tab_calendar: 'Kalendar', tab_club: 'Kelab', logout_btn: 'Log Keluar', step3_pin: 'Langkah 3 — PIN Anda',
+    tab_event: 'Dashboard', event_title: 'Perancangan Event Akan Datang', event_sub: 'Semua ahli boleh melihat perancangan event kelab di sini.',
+    event_add_title: 'Tambah Event', event_tajuk_ph: 'Tajuk event (cth: Bowling Santai Kelab)', event_masa_ph: 'Masa (cth: 9:00 pagi)',
+    event_tempat_ph: 'Tempat (cth: Pusat Bowling Temerloh)', event_catatan_ph: 'Catatan (pilihan)', event_add_btn: '+ Tambah Event',
+    event_upcoming: 'Akan Datang', event_past: 'Telah Berlalu', event_none: 'Tiada event dirancang buat masa ini.', event_by: 'Oleh',
+    event_delete: 'Padam', event_added: 'Event telah ditambah.', event_deleted: 'Event telah dipadam.', event_fill: 'Sila isi tajuk dan tarikh event.',
+    event_confirm_delete: 'Padam event ini?', nota_notice: 'Ringkasan ini hanya boleh dilihat oleh Bendahari dan Pengerusi',
+    dash_next_event: 'Event Terdekat', dash_days_left: 'hari lagi', dash_today: 'HARI INI', dash_tomorrow: 'ESOK',
+    dash_ann_title: 'Pengumuman Terkini', dash_birthday_title: 'Hari Lahir Bulan Ini',
+    gallery_title: 'Galeri Aktiviti Kelab', gallery_sub: 'Foto aktiviti dan program kelab dalam album Google Photos.', gallery_btn: 'Lihat Album Foto',
+    tip_title: 'Petua Pergigian Hari Ini',
     member_pin_ph: 'Masukkan PIN (4–6 digit)', member_pin2_ph: 'Sahkan PIN baharu',
     pin_hint_login: 'Masukkan PIN anda untuk log masuk.', pin_hint_register: 'Kali pertama: cipta PIN anda sendiri (4–6 digit nombor). Ingat PIN ini untuk log masuk akan datang.',
     pin_err_short: 'PIN mesti 4 hingga 6 digit nombor.', pin_err_mismatch: 'PIN dan pengesahan PIN tidak sama.', pin_err_empty: 'Sila masukkan PIN anda.',
@@ -105,6 +115,16 @@ const I18N = {
     grade_label: 'Grade', grade_9plus: 'Grade 9 & above', grade_all: 'or show all grades', grade_all_option: 'All Grade Groups',
     grade_prompt: 'Select a grade group first', grade_prompt_name: '— Select your name —', grade_first_ph: '— Select grade first —',
     tab_calendar: 'Calendar', tab_club: 'Club', logout_btn: 'Log Out', step3_pin: 'Step 3 — Your PIN',
+    tab_event: 'Dashboard', event_title: 'Upcoming Event Planning', event_sub: 'All members can view the club event planning here.',
+    event_add_title: 'Add Event', event_tajuk_ph: 'Event title (e.g. Club Bowling Day)', event_masa_ph: 'Time (e.g. 9:00 AM)',
+    event_tempat_ph: 'Venue (e.g. Temerloh Bowling Centre)', event_catatan_ph: 'Notes (optional)', event_add_btn: '+ Add Event',
+    event_upcoming: 'Upcoming', event_past: 'Past', event_none: 'No events planned at the moment.', event_by: 'By',
+    event_delete: 'Delete', event_added: 'Event added.', event_deleted: 'Event deleted.', event_fill: 'Please fill in the event title and date.',
+    event_confirm_delete: 'Delete this event?', nota_notice: 'This summary can only be viewed by the Treasurer and the Chairperson',
+    dash_next_event: 'Next Event', dash_days_left: 'days to go', dash_today: 'TODAY', dash_tomorrow: 'TOMORROW',
+    dash_ann_title: 'Latest Announcements', dash_birthday_title: 'Birthdays This Month',
+    gallery_title: 'Club Activity Gallery', gallery_sub: 'Club activity and programme photos in a Google Photos album.', gallery_btn: 'View Photo Album',
+    tip_title: "Today's Dental Tip",
     member_pin_ph: 'Enter PIN (4–6 digits)', member_pin2_ph: 'Confirm new PIN',
     pin_hint_login: 'Enter your PIN to log in.', pin_hint_register: 'First time: create your own PIN (4–6 digits). Remember it for future logins.',
     pin_err_short: 'PIN must be 4 to 6 digits.', pin_err_mismatch: 'PIN and confirmation do not match.', pin_err_empty: 'Please enter your PIN.',
@@ -215,6 +235,7 @@ function namaPanggilan(staffObj) {
 
 /* ===== v4: Tab dashboard ===== */
 function switchTab(name) {
+  if (name === 'ringkasan' && !isLeaderProfile()) name = 'event';
   state.activeTab = name;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   const panel = document.getElementById('tab-' + name);
@@ -237,6 +258,183 @@ function switchTab(name) {
   });
   if (name === 'kelab') markAnnouncementsSeen();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===== v5: Kawalan akses Ringkasan, Dashboard Event & Nota sulit ===== */
+function escapeHtml_(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function normalizeNameJs(nama) {
+  return String(nama || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function ajkRoleOfProfile() {
+  const p = getProfileStaff();
+  if (!p || !state.data) return '';
+  const target = normalizeNameJs(p.nama);
+  const row = (state.data.ajk || []).find(a => normalizeNameJs(a.nama) === target);
+  return row ? row.peranan : '';
+}
+function isLeaderProfile() {
+  const r = ajkRoleOfProfile();
+  return r === 'Pengerusi' || r === 'Bendahari';
+}
+function canWriteEventProfile() {
+  const p = getProfileStaff();
+  if (!p) return false;
+  return p.id === 'STF051' || ajkRoleOfProfile() !== '';
+}
+function applyAccessGating() {
+  const leader = isLeaderProfile();
+  document.querySelectorAll('[data-leader-only]').forEach(b => b.classList.toggle('hidden', !leader));
+  if (!leader && state.activeTab === 'ringkasan') switchTab('event');
+}
+function fmtEventDate(iso) {
+  const parts = String(iso || '').split('-');
+  if (parts.length !== 3) return String(iso || '');
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(d)) return String(iso || '');
+  return { day: d.getDate(), mon: monthNames()[d.getMonth()], full: d.getDate() + ' ' + monthNames()[d.getMonth()] + ' ' + d.getFullYear() };
+}
+function eventCardHtml(ev, profile) {
+  const fd = fmtEventDate(ev.tarikh);
+  const canDelete = !!profile && (ev.olehId === profile.id || isLeaderProfile());
+  const meta = [ev.masa, ev.tempat].filter(Boolean).join(' • ');
+  return '<article class="flex gap-3 border-2 border-[#bcd3ee] rounded-xl p-3 bg-white">'
+    + '<div class="flex-shrink-0 w-14 text-center bg-[#e8f1fa] border-2 border-[#9db9dd] rounded-lg py-1.5">'
+    + '<p class="text-lg font-extrabold text-[#004b9b] leading-none">' + (fd.day || '-') + '</p>'
+    + '<p class="text-[10px] font-bold text-[#0a2a52] mt-0.5">' + (fd.mon || '') + '</p></div>'
+    + '<div class="flex-1 min-w-0">'
+    + '<p class="text-sm font-bold text-[#0a2a52]">' + escapeHtml_(ev.tajuk) + '</p>'
+    + (meta ? '<p class="text-xs text-slate-500 mt-0.5">' + escapeHtml_(meta) + '</p>' : '')
+    + (ev.catatan ? '<p class="text-xs text-slate-600 mt-1">' + escapeHtml_(ev.catatan) + '</p>' : '')
+    + '<p class="text-[11px] text-slate-400 mt-1">' + t('event_by') + ' ' + escapeHtml_(ev.olehNama || '-') + '</p>'
+    + '</div>'
+    + (canDelete ? '<button type="button" data-ev-del="' + ev.id + '" class="flex-shrink-0 self-start text-[11px] font-semibold text-rose-600 hover:underline">' + t('event_delete') + '</button>' : '')
+    + '</article>';
+}
+function renderEvents() {
+  const up = document.getElementById('eventListUpcoming');
+  if (!up) return;
+  const profile = getProfileStaff();
+  const items = [...((state.data && state.data.events) || [])].sort((a, b) => String(a.tarikh).localeCompare(String(b.tarikh)));
+  const now = new Date();
+  const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const upcoming = items.filter(e => String(e.tarikh) >= todayStr);
+  const past = items.filter(e => String(e.tarikh) < todayStr).slice().reverse();
+  up.innerHTML = upcoming.length ? upcoming.map(e => eventCardHtml(e, profile)).join('') : '<p class="text-xs text-slate-500">' + t('event_none') + '</p>';
+  const pastWrap = document.getElementById('eventPastWrap');
+  const pastList = document.getElementById('eventListPast');
+  if (past.length) {
+    pastWrap.classList.remove('hidden');
+    pastList.innerHTML = past.map(e => eventCardHtml(e, profile)).join('');
+  } else {
+    pastWrap.classList.add('hidden');
+    pastList.innerHTML = '';
+  }
+  document.getElementById('eventFormCard').classList.toggle('hidden', !canWriteEventProfile());
+}
+
+const DENTAL_TIPS_BM = [
+  'Berus gigi dua kali sehari selama dua minit dengan ubat gigi berfluorida.',
+  'Flos setiap hari — berus gigi tidak sampai ke celah antara gigi.',
+  'Tukar berus gigi setiap 3 bulan atau bila bulunya kembang.',
+  'Kurangkan minuman manis dan bergas; asidnya menghakis enamel gigi.',
+  'Berkumur dengan air selepas makan membantu meneutralkan asid dalam mulut.',
+  'Jangan berus gigi serta-merta selepas makan makanan berasid — tunggu 30 minit.',
+  'Periksa gigi sekurang-kurangnya setahun sekali walaupun tiada rasa sakit.',
+  'Gigi yang sakit jangan dibiarkan — rawatan awal lebih murah dan kurang menyakitkan.',
+  'Kanak-kanak perlu diawasi semasa memberus gigi sehingga umur 7 tahun.',
+  'Gula dalam susu botol boleh merosakkan gigi bayi — elakkan tidur dengan botol susu.',
+  'Merokok meningkatkan risiko penyakit gusi dan kanser mulut.',
+  'Mulut kering? Minum air secukupnya dan kunyah gula-gula getah tanpa gula.',
+  'Sukan lasak? Pakai pelindung mulut untuk elak kecederaan gigi.',
+  'Gusi berdarah tanda awal penyakit gusi — jangan berhenti memberus, jumpa doktor gigi.'
+];
+const DENTAL_TIPS_EN = [
+  'Brush twice a day for two minutes with fluoride toothpaste.',
+  'Floss daily — a toothbrush cannot reach between the teeth.',
+  'Replace your toothbrush every 3 months or when the bristles fray.',
+  'Cut down on sugary and fizzy drinks; their acid erodes tooth enamel.',
+  'Rinsing with water after meals helps neutralise acids in the mouth.',
+  'Do not brush immediately after acidic food — wait 30 minutes.',
+  'Get a dental check-up at least once a year even if nothing hurts.',
+  'Do not ignore tooth pain — early treatment is cheaper and less painful.',
+  'Supervise children while brushing until they are about 7 years old.',
+  'Sugar in bottled milk can decay baby teeth — avoid sleeping with a bottle.',
+  'Smoking raises the risk of gum disease and mouth cancer.',
+  'Dry mouth? Drink enough water and chew sugar-free gum.',
+  'Playing contact sports? Wear a mouthguard to protect your teeth.',
+  'Bleeding gums are an early sign of gum disease — keep brushing and see a dentist.'
+];
+function renderDashboardExtras() {
+  const items = [...((state.data && state.data.events) || [])].sort((a, b) => String(a.tarikh).localeCompare(String(b.tarikh)));
+  const now = new Date();
+  const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  // 1. Hero event terdekat + kiraan hari
+  const hero = document.getElementById('eventHero');
+  const next = items.find(e => String(e.tarikh) >= todayStr);
+  if (hero) {
+    if (next) {
+      hero.classList.remove('hidden');
+      const fd = fmtEventDate(next.tarikh);
+      document.getElementById('heroTajuk').textContent = next.tajuk;
+      document.getElementById('heroMeta').textContent = [fd.full, next.masa, next.tempat].filter(Boolean).join(' • ');
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const p = String(next.tarikh).split('-');
+      const target = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      const diff = Math.round((target - start) / 86400000);
+      document.getElementById('heroCountNum').textContent = diff === 0 ? '🎉' : (diff === 1 ? '1' : String(diff));
+      document.getElementById('heroCountLabel').textContent = diff === 0 ? t('dash_today') : (diff === 1 ? t('dash_tomorrow') : t('dash_days_left'));
+    } else hero.classList.add('hidden');
+  }
+  // 2. Pengumuman terkini (2 terbaru)
+  const annCard = document.getElementById('dashAnnCard');
+  const anns = (state.data && state.data.pengumuman) || [];
+  if (annCard) {
+    if (anns.length) {
+      annCard.classList.remove('hidden');
+      document.getElementById('dashAnnList').innerHTML = anns.slice(0, 2).map(a =>
+        '<article class="border-b border-slate-100 pb-2.5 last:border-0 last:pb-0">'
+        + '<p class="text-sm font-bold text-[#0a2a52]">' + escHtml(a.tajuk) + '</p>'
+        + '<p class="text-xs text-slate-600 mt-0.5">' + escHtml(String(a.kandungan || '').substring(0, 120)) + (String(a.kandungan || '').length > 120 ? '…' : '') + '</p>'
+        + '<p class="text-[11px] text-slate-400 mt-0.5">' + escHtml(a.tarikh || '') + '</p></article>'
+      ).join('');
+    } else annCard.classList.add('hidden');
+  }
+  // 3. Hari lahir bulan ini
+  const bCard = document.getElementById('dashBirthdayCard');
+  if (bCard) {
+    const thisMonth = now.getMonth() + 1;
+    const celebrants = (state.data ? state.data.staff : [])
+      .filter(x => x.tarikhLahir && Number(String(x.tarikhLahir).substring(5, 7)) === thisMonth && x.status === 'Aktif')
+      .sort((a, b) => Number(String(a.tarikhLahir).substring(8, 10)) - Number(String(b.tarikhLahir).substring(8, 10)));
+    if (celebrants.length) {
+      bCard.classList.remove('hidden');
+      document.getElementById('dashBirthdayList').innerHTML = celebrants.map(x => {
+        const day = Number(String(x.tarikhLahir).substring(8, 10));
+        return '<div class="flex items-center gap-2.5">'
+          + '<span class="w-9 h-9 rounded-full bg-[#e8f1fa] text-[#004b9b] font-extrabold flex items-center justify-center text-sm flex-shrink-0">' + day + '</span>'
+          + '<div><p class="font-semibold text-slate-700">' + escHtml(x.nama) + '</p>'
+          + '<p class="text-[11px] text-slate-400">' + day + ' ' + monthNames()[thisMonth - 1] + ' — ' + escHtml(jawatanTanpaGred(x.jawatan)) + '</p></div></div>';
+      }).join('');
+    } else bCard.classList.add('hidden');
+  }
+  // 7. Galeri album Google Photos
+  const gCard = document.getElementById('galleryCard');
+  if (gCard) {
+    const url = (state.data && state.data.settings && state.data.settings.albumUrl) || '';
+    if (url) {
+      gCard.classList.remove('hidden');
+      document.getElementById('galleryLink').href = url;
+    } else gCard.classList.add('hidden');
+  }
+  // 8. Petua pergigian harian
+  const tipEl = document.getElementById('tipText');
+  if (tipEl) {
+    const tips = state.lang === 'en' ? DENTAL_TIPS_EN : DENTAL_TIPS_BM;
+    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    tipEl.textContent = tips[dayOfYear % tips.length];
+  }
 }
 
 /* ===== v4: Titik notifikasi pengumuman baharu ===== */
@@ -398,6 +596,44 @@ async function apiPost(payload) {
 
 /* ===== v4: Wiring tab, kalendar & install ===== */
 document.querySelectorAll('[data-tab-btn]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tabBtn)));
+document.getElementById('btnEventAdd').addEventListener('click', async () => {
+  const profile = getProfileStaff();
+  const msg = document.getElementById('eventFormMsg');
+  const tajuk = document.getElementById('evTajuk').value.trim();
+  const tarikh = document.getElementById('evTarikh').value;
+  msg.classList.remove('hidden');
+  if (!profile || !tajuk || !tarikh) {
+    msg.textContent = t('event_fill');
+    msg.className = 'text-xs font-semibold text-rose-600';
+    return;
+  }
+  const json = await postAction_({
+    action: 'eventAdd', olehId: profile.id, tajuk, tarikh,
+    masa: document.getElementById('evMasa').value.trim(),
+    tempat: document.getElementById('evTempat').value.trim(),
+    catatan: document.getElementById('evCatatan').value.trim()
+  });
+  msg.textContent = json.message || (json.ok ? t('event_added') : 'Error');
+  msg.className = 'text-xs font-semibold ' + (json.ok ? 'text-emerald-700' : 'text-rose-600');
+  if (json.ok) {
+    document.getElementById('evTajuk').value = '';
+    document.getElementById('evTarikh').value = '';
+    document.getElementById('evMasa').value = '';
+    document.getElementById('evTempat').value = '';
+    document.getElementById('evCatatan').value = '';
+    fetchDashboardData();
+  }
+});
+document.getElementById('tab-event').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-ev-del]');
+  if (!btn) return;
+  const profile = getProfileStaff();
+  if (!profile) return;
+  if (!confirm(t('event_confirm_delete'))) return;
+  const json = await postAction_({ action: 'eventDelete', idEvent: btn.dataset.evDel, olehId: profile.id });
+  if (json.ok) fetchDashboardData();
+  else alert(json.message || 'Error');
+});
 document.getElementById('btnCalPrev').addEventListener('click', () => { if (state.calMonth > 1) { state.calMonth--; renderCalendar(); } });
 document.getElementById('btnCalNext').addEventListener('click', () => { if (state.calMonth < 12) { state.calMonth++; renderCalendar(); } });
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.deferredInstall = e; maybeShowInstallBanner(); });
@@ -575,6 +811,9 @@ function renderAll() {
   renderPengumuman();
   renderBirthday();
   renderAjkPublic();
+  renderEvents();
+  renderDashboardExtras();
+  applyAccessGating();
 
   const qrContainer = document.getElementById('qrImageContainer');
   const btnDownloadQr = document.getElementById('btnDownloadQr');
