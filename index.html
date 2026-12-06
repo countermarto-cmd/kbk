@@ -91,6 +91,7 @@
             <button id="btnAdminMobile" class="admin-entry hidden lg:hidden text-xs bg-white hover:bg-[#e8f1fa] text-[#004b9b] px-3 py-1.5 rounded-lg border border-[#004b9b] font-semibold">
               Admin
             </button>
+            <button id="btnLogoutMain" type="button" class="hidden text-[11px] font-semibold text-rose-200 hover:text-white border border-rose-300/50 hover:border-rose-300 px-2.5 py-1 rounded-lg" data-i18n="logout_btn">Log Keluar</button>
           </div>
         </div>
       </div>
@@ -380,6 +381,9 @@
                 <a id="btnDownloadQr" href="#" download="QR_Kelab_Budaya_Korporat.png" class="hidden bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-2 rounded-lg" data-i18n="download_qr">
                   Muat Turun QR
                 </a>
+                <button id="btnFullscreenQr" type="button" class="hidden bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-2 rounded-lg" data-i18n="fullscreen_qr">
+                  Skrin Penuh
+                </button>
               </div>
             </div>
           </div>
@@ -760,6 +764,16 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Overlay QR Skrin Penuh (v5.2) -->
+<div id="qrFullscreen" class="hidden fixed inset-0 z-[90] bg-black/95 flex-col items-center justify-center gap-4 p-5">
+  <p class="official-name text-white/90 text-sm sm:text-base font-bold text-center" data-i18n="brand_title">Kelab Budaya Korporat Klinik Pergigian Bandar Mentakab dan PKPD Temerloh Bera</p>
+  <img id="qrFsImg" src="" alt="DuitNow QR Kelab" class="bg-white p-3 rounded-2xl max-h-[62vh] w-auto max-w-[92vw] object-contain shadow-2xl" />
+  <p class="text-sky-200 text-sm font-semibold" data-i18n="qr_scan_pay">Imbas untuk bayar yuran kelab</p>
+  <div class="flex gap-2.5 mt-1">
+    <button id="btnDownloadQrFs" type="button" class="bg-white hover:bg-slate-100 text-[#0a2a52] font-bold px-4 py-2.5 rounded-lg text-sm" data-i18n="download_qr">Muat Turun QR</button>
+    <button id="btnCloseQrFs" type="button" class="border-2 border-white/70 text-white hover:bg-white/10 font-bold px-4 py-2.5 rounded-lg text-sm" data-i18n="close_btn">Tutup</button>
+  </div>
+</div>
+<script src="app.js"></script>
 </body>
 </html>

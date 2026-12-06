@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kbk-kpm-v5-1';
+const CACHE_NAME = 'kbk-kpm-v5-3';
 const ASSETS = ['./', './index.html', './app.js', './manifest.json', './logo.png', './carta-ajk.jpg', './icon.svg', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -58,6 +58,7 @@ const I18N = {
     show_qr: 'Papar Kod QR', submit_payment: 'Rekod & Hantar WhatsApp', saving: 'Menyimpan...',
     qr_title: 'Hantar Bukti Resit ke Bendahari', qr_empty: 'Imej QR belum dimuat naik oleh Bendahari',
     whatsapp_btn: 'Buka WhatsApp Bendahari', copy_btn: 'Salin Teks Mesej', download_qr: 'Muat Turun QR', copied: 'Teks mesej WhatsApp telah disalin.',
+    fullscreen_qr: 'Skrin Penuh', qr_scan_pay: 'Imbas untuk bayar yuran kelab', close_btn: 'Tutup',
     perf_title: 'Prestasi Kutipan Mengikut Jawatan', perf_sub: 'Peratusan lunas sehingga bulan rujukan semasa (gabungan semua staf aktif)',
     perf_note: '* Rekod individu tidak dipaparkan secara umum bagi menjaga privasi ahli.',
     admin_badge: 'Mod Bendahari / Pentadbir', admin_title: 'Pengurusan Kewangan & Pengesahan',
@@ -141,6 +142,7 @@ const I18N = {
     show_qr: 'Show QR Code', submit_payment: 'Record & Send WhatsApp', saving: 'Saving...',
     qr_title: 'Send Receipt Proof to the Treasurer', qr_empty: 'QR image has not been uploaded by the Treasurer yet',
     whatsapp_btn: 'Open Treasurer WhatsApp', copy_btn: 'Copy Message Text', download_qr: 'Download QR', copied: 'WhatsApp message text copied.',
+    fullscreen_qr: 'Full Screen', qr_scan_pay: 'Scan to pay club fees', close_btn: 'Close',
     perf_title: 'Collection Performance by Position', perf_sub: 'Percentage settled up to the current reference month (all active staff combined)',
     perf_note: '* Individual records are not displayed publicly to protect member privacy.',
     admin_badge: 'Treasurer / Admin Mode', admin_title: 'Financial Management & Confirmation',
@@ -818,9 +820,14 @@ function renderAll() {
   const qrContainer = document.getElementById('qrImageContainer');
   const btnDownloadQr = document.getElementById('btnDownloadQr');
   if (settings.qrImageUrl) {
-    qrContainer.innerHTML = `<img src="${settings.qrImageUrl}" alt="DuitNow QR Kelab" class="w-full h-full object-contain" />`;
+    qrContainer.innerHTML = `<img src="${settings.qrImageUrl}" alt="DuitNow QR Kelab" class="w-full h-full object-contain cursor-pointer" title="${t('fullscreen_qr')}" />`;
+    qrContainer.querySelector('img').addEventListener('click', openQrFullscreen);
     btnDownloadQr.href = settings.qrImageUrl;
     btnDownloadQr.classList.remove('hidden');
+    const btnFs = document.getElementById('btnFullscreenQr');
+    if (btnFs) btnFs.classList.remove('hidden');
+    const fsImg = document.getElementById('qrFsImg');
+    if (fsImg) fsImg.src = settings.qrImageUrl;
   }
 
   if (state.adminPin) {
@@ -832,6 +839,8 @@ function renderAll() {
   updateAnnDot();
   updateAdminEntryVisibility();
   document.getElementById('btnLogout').classList.toggle('hidden', !profile);
+  const btnLoMain = document.getElementById('btnLogoutMain');
+  if (btnLoMain) btnLoMain.classList.toggle('hidden', !profile);
   maybeShowInstallBanner();
 }
 
@@ -1130,6 +1139,58 @@ document.getElementById('btnShowQr').addEventListener('click', () => {
   document.getElementById('qrAndWhatsappBox').classList.toggle('hidden');
 });
 
+/* ===== v5.2: QR — muat turun sebenar & paparan skrin penuh ===== */
+function driveDownloadUrl_(url) {
+  const m = String(url || '').match(/[?&]id=([\w-]+)/) || String(url || '').match(/\/d\/([\w-]+)/);
+  return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : '';
+}
+async function downloadQrImage() {
+  const url = (state.data && state.data.settings && state.data.settings.qrImageUrl) || '';
+  if (!url) return;
+  try {
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) throw new Error('fetch gagal');
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objUrl;
+    a.download = 'QR_Kelab_Budaya_Korporat.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+  } catch (e) {
+    const dl = driveDownloadUrl_(url);
+    window.open(dl || url, '_blank', 'noopener');
+  }
+}
+function openQrFullscreen() {
+  const ov = document.getElementById('qrFullscreen');
+  if (!ov) return;
+  ov.classList.remove('hidden');
+  ov.classList.add('flex');
+  if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+}
+function closeQrFullscreen() {
+  const ov = document.getElementById('qrFullscreen');
+  if (!ov) return;
+  ov.classList.add('hidden');
+  ov.classList.remove('flex');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.getElementById('btnDownloadQr').addEventListener('click', (e) => { e.preventDefault(); downloadQrImage(); });
+document.getElementById('btnFullscreenQr').addEventListener('click', openQrFullscreen);
+document.getElementById('btnDownloadQrFs').addEventListener('click', downloadQrImage);
+document.getElementById('btnCloseQrFs').addEventListener('click', closeQrFullscreen);
+document.getElementById('qrFullscreen').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeQrFullscreen(); });
+document.addEventListener('fullscreenchange', () => {
+  const ov = document.getElementById('qrFullscreen');
+  if (!document.fullscreenElement && ov && !ov.classList.contains('hidden')) {
+    ov.classList.add('hidden');
+    ov.classList.remove('flex');
+  }
+});
+
 document.getElementById('btnCopyWhatsappText').addEventListener('click', () => {
   const text = state.lastWhatsappText || 'Bayaran Yuran Kelab Budaya Korporat KP Bandar Mentakab';
   navigator.clipboard.writeText(text).then(() => alert(t('copied')));
@@ -1226,14 +1287,16 @@ document.querySelectorAll('#profileGradeBands .grade-band-btn').forEach(b => {
 document.getElementById('btnGradeAll').addEventListener('click', () => { state.profileGradeBand = 'ALL'; renderFilteredProfileStaff(); });
 
 /* v4: Tiada tukar profil — log keluar dahulu untuk tukar pengguna */
-document.getElementById('btnLogout').addEventListener('click', () => {
+function doLogout() {
   localStorage.removeItem('kbk_profile_id');
   state.profileStaffId = '';
   state.selectedMonths.clear();
   state.profileGradeBand = '';
   renderAll();
   openProfileModal();
-});
+}
+document.getElementById('btnLogout').addEventListener('click', doLogout);
+document.getElementById('btnLogoutMain').addEventListener('click', doLogout);
 document.getElementById('profileSelectStaff').addEventListener('change', refreshPinArea);
 document.getElementById('btnCloseProfileModal').addEventListener('click', () => {
   document.getElementById('profileModal').classList.add('hidden');
