@@ -50,3 +50,21 @@ Pakej ini mengandungi kod penuh untuk sistem bayaran bulanan dan aliran tunai ke
 - Log masuk kembali ke pilih gred dahulu: senarai nama disembunyikan sehingga kumpulan gred dipilih (atau "tunjukkan semua gred"), kemudian nama dalam gred itu dipapar.
 - Label jawatan pada Hari Lahir dan Prestasi (Mengikut Jawatan) kini tanpa gred, tanpa "Daerah"/"YM" — cth "Pegawai Pergigian Daerah UG14" menjadi "Pegawai Pergigian".
 - Cache PWA dinaikkan ke kbk-kpm-v3-4.
+
+## Kemas Kini v4 (6 Disember 2026)
+- Dashboard dibahagi kepada 5 tab: Ringkasan / Kalendar / Bayaran Saya / Prestasi / Kelab.
+- Log masuk ahli dengan PIN peribadi: daftar kali pertama (pilih nama → cipta PIN), log masuk seterusnya guna PIN. PIN disimpan sebagai hash SHA-256 (lajur PIN_Ahli). Bendahari boleh reset PIN ahli di panel Admin (tab Senarai Ahli).
+- Butang Admin hanya muncul untuk profil Bendahari (Dr. Amirah). Tiada lagi "Tukar Profil" — gunakan Log Keluar.
+- Kalendar 2027: cuti umum Pahang (BKPP), cuti sekolah KPM Kumpulan B termasuk cuti tambahan perayaan, dan hari jadi ahli — dibezakan mengikut warna; tekan tarikh untuk perincian.
+- Carta organisasi AJK 2027–2029 (carta-ajk.jpg) dipaparkan dalam tab Kelab; senarai AJK diisi automatik oleh setupDatabase().
+- Ucapan "Selamat Datang" menggunakan nama panggilan (nama kedua).
+- Cadangan pasang aplikasi (PWA) muncul selepas log masuk; hilang selepas dipasang/ditutup.
+- Titik notifikasi pada tab Kelab untuk pengumuman baharu.
+- LANGKAH DEPLOY v4: (1) Gantikan Code.gs, jalankan setupDatabase() sekali, deploy semula Web App (versi baharu). (2) Upload semua fail frontend termasuk carta-ajk.jpg.
+
+## Kemas Kini v4.1 (6 Disember 2026)
+- Panel Admin > tab Tunggakan & Peringatan: butang "✓ Bayar Manual" pada setiap ahli yang belum bayar — Bendahari tanda ahli yang sudah bayar tunai di luar sistem. Rekod dicipta terus berstatus Disahkan (ID transaksi TX-MANUAL-..., catatan "Bayaran manual di luar sistem") dan ditulis dalam Log Audit. Jika bulan itu sudah Disahkan atau sedang Menunggu Semakan, sistem menolak dan memaklumkan Bendahari.
+
+## Kemas Kini v4.2 (6 Disember 2026)
+- Nama panggilan "Selamat Datang": 16 pembetulan khas oleh Noah dimasukkan sebagai PANGGILAN_OVERRIDE dalam app.js (ikut ID staf) — Matron Akma, Dr Nora, Dr Nazihah, Dr Noraisyah, Dr Syarifah, Dr Zawin, Dr Flora, Dr Meerashyn, Dr Yue Yong, Sister Suhanida, Zailatul, Farah, Liss, Husna, Hisyam, Airul.
+- Ejaan nama STF014 dalam seed setupDatabase dibetulkan: "Dr Numazihah" → "Dr Nur Nazihah binti Mohd Shukor" (rekod sedia ada dalam Sheet perlu dibetulkan melalui Admin > Senarai Ahli > Edit).

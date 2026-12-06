@@ -31,6 +31,16 @@ const I18N = {
     search_name_ph: 'Cari nama rakan...', search_your_name_ph: 'Taip nama anda...',
     grade_label: 'Gred', grade_9plus: 'Gred 9 ke atas', grade_all: 'atau tunjukkan semua gred', grade_all_option: 'Semua Kumpulan Gred',
     grade_prompt: 'Pilih kumpulan gred dahulu', grade_prompt_name: '— Pilih nama anda —', grade_first_ph: '— Pilih gred dahulu —',
+    tab_calendar: 'Kalendar', tab_club: 'Kelab', logout_btn: 'Log Keluar', step3_pin: 'Langkah 3 — PIN Anda',
+    member_pin_ph: 'Masukkan PIN (4–6 digit)', member_pin2_ph: 'Sahkan PIN baharu',
+    pin_hint_login: 'Masukkan PIN anda untuk log masuk.', pin_hint_register: 'Kali pertama: cipta PIN anda sendiri (4–6 digit nombor). Ingat PIN ini untuk log masuk akan datang.',
+    pin_err_short: 'PIN mesti 4 hingga 6 digit nombor.', pin_err_mismatch: 'PIN dan pengesahan PIN tidak sama.', pin_err_empty: 'Sila masukkan PIN anda.',
+    cal_title: 'Kalendar 2027', cal_umum: 'Cuti Umum', cal_sekolah: 'Cuti Sekolah', cal_kedua: 'Kedua-dua', cal_jadi: 'Hari Jadi', cal_no_event: 'Tiada cuti atau hari jadi pada tarikh ini.',
+    cal_note: 'Cuti umum: jadual rasmi BKPP bagi Pahang 2027. Cuti sekolah: Kalendar Akademik KPM 2027, Kumpulan B (termasuk cuti tambahan perayaan). Tarikh hari kelepasan Islam tertakluk kepada penglihatan anak bulan.',
+    install_title: 'Pasang Aplikasi Kelab KPM', install_sub: 'Akses lebih pantas dari skrin utama telefon anda.', install_btn: 'Install',
+    install_ios: 'Untuk iPhone: tekan butang Kongsi (Share) dalam Safari, kemudian pilih "Add to Home Screen".',
+    ajk_chart_title: 'Carta Organisasi 2027–2029', pin_status: 'PIN', pin_set: 'Ada', pin_unset: 'Tiada', reset_pin: 'Reset PIN',
+    reset_pin_confirm: 'Reset PIN ahli ini? Mereka perlu cipta PIN baharu semasa log masuk seterusnya.',
     legend_paid: 'Disahkan', legend_pending: 'Menunggu Semakan', legend_overdue: 'Tertunggak', legend_exempt: 'Belum Tiba / Dikecualikan',
     status_paid: 'Disahkan', status_pending: 'Menunggu Semakan', status_overdue: 'Tertunggak', status_unpaid: 'Belum Bayar',
     status_exempt: 'Dikecualikan', status_inactive: 'Tidak Aktif', selected_to_pay: 'Dipilih untuk bayar',
@@ -52,7 +62,7 @@ const I18N = {
     set_qr: 'Muat Naik / Tukar Imej Kod QR Kelab', save_settings: 'Simpan Tetapan',
     nav_summary: 'Ringkasan', nav_my_payment: 'Bayaran Saya', nav_perf_short: 'Prestasi',
     login_title: 'Log Masuk Ahli', official_system: 'Sistem Rasmi Kelab',
-    login_sub: 'Pilih kumpulan gred anda, kemudian pilih nama. Pilihan disimpan pada peranti ini sahaja.',
+    login_sub: 'Pilih kumpulan gred anda, kemudian pilih nama dan masukkan PIN. Pilihan disimpan pada peranti ini sahaja.',
     cancel: 'Batal', enter_btn: 'Masuk', pin_title: 'Log Masuk Bendahari',
     pin_sub: 'Masukkan PIN Admin untuk mengesahkan bayaran & mengurus aliran tunai.', pin_ph: 'Masukkan PIN',
     field_fullname: 'Nama Penuh', field_exempt: 'Bulan Dikecualikan (cth: 6,7)',
@@ -66,8 +76,9 @@ const I18N = {
     perf_by_position: 'Mengikut Jawatan', perf_by_grade: 'Mengikut Gred', grade_band: 'Kumpulan Gred',
     tab_arrears: 'Tunggakan & Peringatan', tab_report: 'Laporan Suku Tahun', tab_ann: 'Pengumuman', tab_ajk: 'AJK', tab_sugg: 'Cadangan Ahli',
     arrears_intro: 'Senarai ahli aktif yang belum disahkan bayaran bagi bulan rujukan',
-    arrears_note: 'Klik WhatsApp untuk hantar peringatan mesra (nombor telefon diisi melalui tab Senarai Ahli > Edit).',
+    arrears_note: 'Klik WhatsApp untuk hantar peringatan mesra (nombor telefon diisi melalui tab Senarai Ahli > Edit). Jika ahli sudah bayar tunai di luar sistem, klik "Bayar Manual" untuk tanda lunas.',
     arrears_none: 'Tiada tunggakan. Semua ahli aktif telah lunas bagi bulan ini.', no_phone: 'Tiada nombor telefon', remind_btn: 'WhatsApp Peringatan',
+    mark_paid_btn: '✓ Bayar Manual', mark_paid_confirm: 'Tanda {nama} sebagai sudah bayar tunai di luar sistem untuk {bulan} {tahun} (RM{kadar})?',
     report_quarter: 'Suku Tahun', report_generate: 'Jana Laporan', report_print: 'Cetak / PDF',
     ann_title_ph: 'Tajuk pengumuman', ann_body_ph: 'Kandungan pengumuman...', ann_publish: 'Terbitkan Pengumuman',
     field_phone: 'No. Telefon / WhatsApp', field_phone_ph: 'No. WhatsApp (6012...)', field_dob: 'Tarikh Lahir',
@@ -93,6 +104,16 @@ const I18N = {
     search_name_ph: 'Search colleague name...', search_your_name_ph: 'Type your name...',
     grade_label: 'Grade', grade_9plus: 'Grade 9 & above', grade_all: 'or show all grades', grade_all_option: 'All Grade Groups',
     grade_prompt: 'Select a grade group first', grade_prompt_name: '— Select your name —', grade_first_ph: '— Select grade first —',
+    tab_calendar: 'Calendar', tab_club: 'Club', logout_btn: 'Log Out', step3_pin: 'Step 3 — Your PIN',
+    member_pin_ph: 'Enter PIN (4–6 digits)', member_pin2_ph: 'Confirm new PIN',
+    pin_hint_login: 'Enter your PIN to log in.', pin_hint_register: 'First time: create your own PIN (4–6 digits). Remember it for future logins.',
+    pin_err_short: 'PIN must be 4 to 6 digits.', pin_err_mismatch: 'PIN and confirmation do not match.', pin_err_empty: 'Please enter your PIN.',
+    cal_title: 'Calendar 2027', cal_umum: 'Public Holiday', cal_sekolah: 'School Holiday', cal_kedua: 'Both', cal_jadi: 'Birthday', cal_no_event: 'No holiday or birthday on this date.',
+    cal_note: 'Public holidays: official BKPP schedule for Pahang 2027. School holidays: KPM Academic Calendar 2027, Group B (including additional festive breaks). Islamic holiday dates are subject to moon sighting.',
+    install_title: 'Install the Kelab KPM App', install_sub: 'Faster access from your phone home screen.', install_btn: 'Install',
+    install_ios: 'On iPhone: tap the Share button in Safari, then choose "Add to Home Screen".',
+    ajk_chart_title: 'Organisation Chart 2027–2029', pin_status: 'PIN', pin_set: 'Set', pin_unset: 'None', reset_pin: 'Reset PIN',
+    reset_pin_confirm: 'Reset this member\'s PIN? They will create a new PIN at their next login.',
     legend_paid: 'Confirmed', legend_pending: 'Pending Review', legend_overdue: 'Overdue', legend_exempt: 'Not Due / Exempted',
     status_paid: 'Confirmed', status_pending: 'Pending Review', status_overdue: 'Overdue', status_unpaid: 'Unpaid',
     status_exempt: 'Exempted', status_inactive: 'Inactive', selected_to_pay: 'Selected for payment',
@@ -114,7 +135,7 @@ const I18N = {
     set_qr: 'Upload / Change Club QR Code Image', save_settings: 'Save Settings',
     nav_summary: 'Summary', nav_my_payment: 'My Payments', nav_perf_short: 'Performance',
     login_title: 'Member Login', official_system: 'Official Club System',
-    login_sub: 'Select your grade group, then select your name. Your choice is stored on this device only.',
+    login_sub: 'Select your grade group, then select your name and enter your PIN. Your choice is stored on this device only.',
     cancel: 'Cancel', enter_btn: 'Login', pin_title: 'Treasurer Login',
     pin_sub: 'Enter the Admin PIN to confirm payments & manage cash flow.', pin_ph: 'Enter PIN',
     field_fullname: 'Full Name', field_exempt: 'Exempted Months (e.g. 6,7)',
@@ -128,8 +149,9 @@ const I18N = {
     perf_by_position: 'By Position', perf_by_grade: 'By Grade', grade_band: 'Grade Group',
     tab_arrears: 'Arrears & Reminders', tab_report: 'Quarterly Report', tab_ann: 'Announcements', tab_ajk: 'Committee', tab_sugg: 'Member Suggestions',
     arrears_intro: 'List of active members whose payment has not been confirmed for the reference month',
-    arrears_note: 'Click WhatsApp to send a friendly reminder (phone numbers are filled in via Member List tab > Edit).',
+    arrears_note: 'Click WhatsApp to send a friendly reminder (phone numbers are filled in via Member List tab > Edit). If the member already paid in cash outside the system, click "Paid (Manual)" to mark them settled.',
     arrears_none: 'No arrears. All active members have settled for this month.', no_phone: 'No phone number', remind_btn: 'WhatsApp Reminder',
+    mark_paid_btn: '✓ Paid (Manual)', mark_paid_confirm: 'Mark {nama} as paid in cash (outside the system) for {bulan} {tahun} (RM{kadar})?',
     report_quarter: 'Quarter', report_generate: 'Generate Report', report_print: 'Print / PDF',
     ann_title_ph: 'Announcement title', ann_body_ph: 'Announcement content...', ann_publish: 'Publish Announcement',
     field_phone: 'Phone / WhatsApp No.', field_phone_ph: 'WhatsApp No. (6012...)', field_dob: 'Date of Birth',
@@ -155,6 +177,234 @@ function jawatanTanpaGred(j) {
     .trim();
   return cleaned || String(j || '');
 }
+
+/* ===== v4: Nama panggilan (nama tengah / nama kedua) ===== */
+/* Pembetulan khas oleh Noah (6 Dis 2026) — mengatasi kiraan automatik */
+const PANGGILAN_OVERRIDE = {
+  'STF004': 'Matron Akma',
+  'STF013': 'Dr Nora',
+  'STF014': 'Dr Nazihah',
+  'STF015': 'Dr Noraisyah',
+  'STF016': 'Dr Syarifah',
+  'STF020': 'Dr Zawin',
+  'STF021': 'Dr Flora',
+  'STF022': 'Dr Meerashyn',
+  'STF024': 'Dr Yue Yong',
+  'STF026': 'Sister Suhanida',
+  'STF031': 'Zailatul',
+  'STF035': 'Farah',
+  'STF043': 'Liss',
+  'STF046': 'Husna',
+  'STF062': 'Hisyam',
+  'STF064': 'Airul'
+};
+function namaPanggilan(staffObj) {
+  if (staffObj && staffObj.id && PANGGILAN_OVERRIDE[staffObj.id]) return PANGGILAN_OVERRIDE[staffObj.id];
+  const nama = staffObj && staffObj.nama ? staffObj.nama : staffObj;
+  let n = String(nama || '').trim();
+  let title = '';
+  if (/^Dr\.?\s/i.test(n)) { title = 'Dr '; n = n.replace(/^Dr\.?\s/i, ''); }
+  const clean = [];
+  for (const w of n.split(/\s+/)) {
+    if (/^(bin|binti|bt|bte|a\/p|a\/l)$/i.test(w)) break;
+    if (w) clean.push(w);
+  }
+  const pick = clean.length >= 2 ? clean[1] : (clean[0] || '');
+  return (title + pick).trim();
+}
+
+/* ===== v4: Tab dashboard ===== */
+function switchTab(name) {
+  state.activeTab = name;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  const panel = document.getElementById('tab-' + name);
+  if (panel) panel.classList.remove('hidden');
+  document.querySelectorAll('[data-tab-btn]').forEach(b => {
+    const active = b.dataset.tabBtn === name;
+    if (b.classList.contains('tab-btn')) {
+      b.classList.toggle('bg-[#004b9b]', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('text-slate-700', !active);
+    } else {
+      b.classList.toggle('text-[#004b9b]', active);
+      b.classList.toggle('font-bold', active);
+    }
+  });
+  if (name === 'kelab') markAnnouncementsSeen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===== v4: Titik notifikasi pengumuman baharu ===== */
+function latestAnnId() {
+  const a = (state.data && state.data.pengumuman) || [];
+  return a.length ? String(a[0].id) : '';
+}
+function updateAnnDot() {
+  const show = !!latestAnnId() && localStorage.getItem('kbk_ann_seen') !== latestAnnId();
+  document.querySelectorAll('.ann-dot').forEach(d => d.classList.toggle('hidden', !show));
+}
+function markAnnouncementsSeen() {
+  if (latestAnnId()) localStorage.setItem('kbk_ann_seen', latestAnnId());
+  updateAnnDot();
+}
+
+/* ===== v4: Akses admin khas Bendahari (Dr. Amirah) sahaja ===== */
+function isBendahariProfile() {
+  const p = getProfileStaff();
+  if (!p || !state.data) return false;
+  const bend = (state.data.settings && state.data.settings.namaBendahari) || 'Dr. Amirah binti Ahmad Zaki';
+  const norm = s => String(s || '').toLowerCase().replace(/^dr\.?\s+/, '').replace(/\./g, '').replace(/\s+/g, ' ').trim();
+  return norm(p.nama) === norm(bend);
+}
+function updateAdminEntryVisibility() {
+  const show = isBendahariProfile();
+  document.querySelectorAll('.admin-entry').forEach(b => b.classList.toggle('hidden', !show));
+}
+
+/* ===== v4: Kalendar 2027 — cuti umum Pahang (BKPP) & cuti sekolah KPM Kumpulan B ===== */
+const CUTI_UMUM_2027 = {
+  '2027-01-01': 'Tahun Baharu', '2027-02-06': 'Tahun Baharu Cina', '2027-02-07': 'Tahun Baharu Cina (Hari Kedua)',
+  '2027-02-08': 'Ganti Tahun Baharu Cina', '2027-02-24': 'Hari Nuzul Al-Quran', '2027-03-10': 'Hari Raya Aidilfitri',
+  '2027-03-11': 'Hari Raya Aidilfitri (Hari Kedua)', '2027-05-01': 'Hari Pekerja', '2027-05-17': 'Hari Raya Haji',
+  '2027-05-20': 'Hari Wesak', '2027-05-22': 'Hari Hol Pahang', '2027-06-06': 'Awal Muharam',
+  '2027-06-07': 'Hari Keputeraan YDP Agong', '2027-06-08': 'Ganti Awal Muharam', '2027-07-30': 'Hari Keputeraan Sultan Pahang',
+  '2027-08-15': 'Maulidur Rasul', '2027-08-16': 'Ganti Maulidur Rasul', '2027-08-31': 'Hari Kebangsaan',
+  '2027-09-16': 'Hari Malaysia', '2027-10-28': 'Hari Deepavali', '2027-12-25': 'Hari Krismas'
+};
+const CUTI_SEKOLAH_2027 = [
+  ['2027-02-05', '2027-02-05', 'Cuti Tambahan Tahun Baharu Cina'],
+  ['2027-02-09', '2027-02-12', 'Cuti Tambahan Tahun Baharu Cina'],
+  ['2027-03-06', '2027-03-14', 'Cuti Penggal 1'],
+  ['2027-05-18', '2027-05-19', 'Cuti Tambahan Hari Raya Haji'],
+  ['2027-05-21', '2027-05-21', 'Cuti Tambahan Hari Wesak'],
+  ['2027-05-22', '2027-06-06', 'Cuti Pertengahan Tahun'],
+  ['2027-08-28', '2027-09-05', 'Cuti Penggal 2'],
+  ['2027-10-27', '2027-10-27', 'Cuti Tambahan Deepavali'],
+  ['2027-10-29', '2027-10-29', 'Cuti Tambahan Deepavali'],
+  ['2027-12-04', '2027-12-31', 'Cuti Akhir Persekolahan']
+];
+function calSekolahFor(iso) {
+  for (const [mula, tamat, nama] of CUTI_SEKOLAH_2027) {
+    if (iso >= mula && iso <= tamat) return nama;
+  }
+  return '';
+}
+function calBirthdaysFor(iso) {
+  if (!state.data) return [];
+  const md = iso.slice(5); // MM-DD
+  return state.data.staff.filter(s => s.tarikhLahir && String(s.tarikhLahir).slice(5) === md && s.status === 'Aktif');
+}
+function renderCalDetail(iso) {
+  const box = document.getElementById('calDetail');
+  if (!iso) { box.classList.add('hidden'); return; }
+  const umum = CUTI_UMUM_2027[iso] || '';
+  const sekolah = calSekolahFor(iso);
+  const lahir = calBirthdaysFor(iso);
+  const d = new Date(iso + 'T00:00:00');
+  const tajuk = `${d.getDate()} ${monthNames()[d.getMonth()]} ${d.getFullYear()}`;
+  let items = '';
+  if (umum) items += `<p class="flex gap-2"><span class="w-2.5 h-2.5 rounded bg-rose-300 mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_umum')}:</strong> ${escHtml(umum)}</span></p>`;
+  if (sekolah) items += `<p class="flex gap-2 mt-1"><span class="w-2.5 h-2.5 rounded bg-amber-300 mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_sekolah')}:</strong> ${escHtml(sekolah)}</span></p>`;
+  lahir.forEach(s => {
+    items += `<p class="flex gap-2 mt-1"><span class="w-2.5 h-2.5 rounded-full bg-[#004b9b] mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_jadi')}:</strong> ${escHtml(s.nama)}</span></p>`;
+  });
+  if (!items) items = `<p class="text-slate-500">${t('cal_no_event')}</p>`;
+  box.innerHTML = `<p class="font-bold text-[#0a2a52] mb-1.5">${tajuk}</p>${items}`;
+  box.classList.remove('hidden');
+}
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  if (!grid || !state.data) return;
+  const y = 2027, m = state.calMonth;
+  document.getElementById('calMonthTitle').textContent = `${monthNames()[m - 1]} ${y}`;
+  const daysShort = state.lang === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
+  document.getElementById('calWeekHeader').innerHTML = daysShort.map(d => `<span>${d}</span>`).join('');
+  const first = new Date(y, m - 1, 1);
+  const offset = (first.getDay() + 6) % 7; // minggu bermula Isnin
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const todayIso = new Date().toISOString().slice(0, 10);
+  let cells = '';
+  for (let i = 0; i < offset; i++) cells += '<span></span>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const umum = !!CUTI_UMUM_2027[iso];
+    const sekolah = !!calSekolahFor(iso);
+    const lahir = calBirthdaysFor(iso).length > 0;
+    let cls = 'bg-white hover:bg-[#e8f1fa] text-slate-700 border border-slate-100';
+    if (umum && sekolah) cls = 'bg-purple-100 hover:bg-purple-200 text-purple-900 font-semibold border border-purple-200';
+    else if (umum) cls = 'bg-rose-100 hover:bg-rose-200 text-rose-900 font-semibold border border-rose-200';
+    else if (sekolah) cls = 'bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold border border-amber-200';
+    if (iso === todayIso) cls += ' ring-2 ring-[#004b9b]';
+    if (iso === state.calSelected) cls += ' outline outline-2 outline-[#0a2a52]';
+    cells += `<button type="button" data-cal-date="${iso}" class="relative rounded-lg py-1.5 text-xs ${cls}">${d}${lahir ? '<span class="block mx-auto mt-0.5 w-1.5 h-1.5 rounded-full bg-[#004b9b]"></span>' : ''}</button>`;
+  }
+  grid.innerHTML = cells;
+  grid.querySelectorAll('[data-cal-date]').forEach(b => b.addEventListener('click', () => {
+    state.calSelected = b.dataset.calDate;
+    renderCalendar();
+    renderCalDetail(state.calSelected);
+  }));
+  document.getElementById('btnCalPrev').disabled = m <= 1;
+  document.getElementById('btnCalNext').disabled = m >= 12;
+  if (state.calSelected && state.calSelected.startsWith(`2027-${String(m).padStart(2, '0')}`)) renderCalDetail(state.calSelected);
+}
+
+/* ===== v4: Cadangan install PWA (hilang selepas dipasang / ditolak) ===== */
+function isAppInstalled() {
+  let standalone = false;
+  try { standalone = window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* abaikan */ }
+  return localStorage.getItem('kbk_installed') === '1'
+    || standalone
+    || window.navigator.standalone === true;
+}
+function maybeShowInstallBanner() {
+  const banner = document.getElementById('installBanner');
+  if (!banner) return;
+  const dismissedAt = Number(localStorage.getItem('kbk_install_dismissed') || 0);
+  const recentlyDismissed = dismissedAt && (Date.now() - dismissedAt) < 30 * 24 * 3600 * 1000;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  const canPrompt = !!state.deferredInstall || isIOS;
+  const show = !!getProfileStaff() && !isAppInstalled() && !recentlyDismissed && canPrompt;
+  banner.classList.toggle('hidden', !show);
+  banner.classList.toggle('flex', show);
+  if (show && isIOS && !state.deferredInstall) {
+    document.getElementById('installHint').textContent = t('install_ios');
+  }
+}
+
+/* ===== v4: Helper POST ke backend ===== */
+async function apiPost(payload) {
+  const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+  return res.json();
+}
+
+/* ===== v4: Wiring tab, kalendar & install ===== */
+document.querySelectorAll('[data-tab-btn]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tabBtn)));
+document.getElementById('btnCalPrev').addEventListener('click', () => { if (state.calMonth > 1) { state.calMonth--; renderCalendar(); } });
+document.getElementById('btnCalNext').addEventListener('click', () => { if (state.calMonth < 12) { state.calMonth++; renderCalendar(); } });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.deferredInstall = e; maybeShowInstallBanner(); });
+window.addEventListener('appinstalled', () => {
+  localStorage.setItem('kbk_installed', '1');
+  const banner = document.getElementById('installBanner');
+  if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
+});
+document.getElementById('btnInstallApp').addEventListener('click', async () => {
+  if (state.deferredInstall) {
+    state.deferredInstall.prompt();
+    const choice = await state.deferredInstall.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      localStorage.setItem('kbk_installed', '1');
+      const banner = document.getElementById('installBanner');
+      if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
+    }
+    state.deferredInstall = null;
+  }
+});
+document.getElementById('btnInstallDismiss').addEventListener('click', () => {
+  localStorage.setItem('kbk_install_dismissed', String(Date.now()));
+  const banner = document.getElementById('installBanner');
+  if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
+});
 
 function getGradeBand(staffObj) {
   const j = String((staffObj && staffObj.jawatan) || '');
@@ -205,6 +455,10 @@ const state = {
   lang: localStorage.getItem('kbk_lang') || 'ms',
   dark: localStorage.getItem('kbk_dark') === '1',
   profileGradeBand: '',
+  activeTab: 'ringkasan',
+  calMonth: 1,
+  calSelected: '',
+  deferredInstall: null,
   perfMode: 'jawatan',
   reportHtml: '',
   otherGradeBand: '',
@@ -269,10 +523,7 @@ function renderAll() {
 
   document.getElementById('badgeYear').textContent = state.year;
   if (profile) {
-    const firstName = profile.nama.split(' ')[0] === 'Dr'
-      ? profile.nama.split(' ').slice(0, 2).join(' ')
-      : profile.nama.split(' ')[0];
-    document.getElementById('welcomeGreeting').textContent = `${t('welcome_prefix')}, ${firstName}`;
+    document.getElementById('welcomeGreeting').textContent = `${t('welcome_prefix')}, ${namaPanggilan(profile)}`;
     document.getElementById('welcomeRole').textContent = `${profile.jawatan} • ${profile.status}`;
   } else {
     document.getElementById('welcomeGreeting').textContent = t('welcome_guest');
@@ -318,6 +569,13 @@ function renderAll() {
   if (state.adminPin) {
     renderAdminPanel();
   }
+
+  /* v4 hooks */
+  renderCalendar();
+  updateAnnDot();
+  updateAdminEntryVisibility();
+  document.getElementById('btnLogout').classList.toggle('hidden', !profile);
+  maybeShowInstallBanner();
 }
 
 function renderCharts(summary) {
@@ -702,6 +960,7 @@ function renderFilteredProfileStaff() {
   sel.innerHTML = `<option value="">${t('grade_prompt_name')}</option>` +
     list.map(s => `<option value="${s.id}">${s.nama} (${s.jawatan})</option>`).join('');
   if (state.profileStaffId) sel.value = state.profileStaffId;
+  refreshPinArea();
 }
 
 document.querySelectorAll('#profileGradeBands .grade-band-btn').forEach(b => {
@@ -709,22 +968,75 @@ document.querySelectorAll('#profileGradeBands .grade-band-btn').forEach(b => {
 });
 document.getElementById('btnGradeAll').addEventListener('click', () => { state.profileGradeBand = 'ALL'; renderFilteredProfileStaff(); });
 
-document.getElementById('btnOpenProfileModal').addEventListener('click', openProfileModal);
+/* v4: Tiada tukar profil — log keluar dahulu untuk tukar pengguna */
+document.getElementById('btnLogout').addEventListener('click', () => {
+  localStorage.removeItem('kbk_profile_id');
+  state.profileStaffId = '';
+  state.selectedMonths.clear();
+  state.profileGradeBand = '';
+  renderAll();
+  openProfileModal();
+});
+document.getElementById('profileSelectStaff').addEventListener('change', refreshPinArea);
 document.getElementById('btnCloseProfileModal').addEventListener('click', () => {
   document.getElementById('profileModal').classList.add('hidden');
 });
 document.getElementById('profileSearchNama').addEventListener('input', renderFilteredProfileStaff);
-document.getElementById('btnSaveProfile').addEventListener('click', () => {
-  const selectedId = document.getElementById('profileSelectStaff').value;
-  if (!selectedId) return alert(t('choose_name_alert'));
-  state.profileStaffId = selectedId;
-  localStorage.setItem('kbk_profile_id', selectedId);
+/* v4: Log masuk ahli dengan PIN (daftar kali pertama / log masuk biasa) */
+function showMemberPinError(msg) {
+  const err = document.getElementById('memberPinError');
+  err.textContent = msg;
+  err.classList.remove('hidden');
+}
+function refreshPinArea() {
+  const area = document.getElementById('pinArea');
+  const sel = document.getElementById('profileSelectStaff');
+  const st = state.data ? state.data.staff.find(s => s.id === sel.value) : null;
+  if (!st) { area.classList.add('hidden'); return; }
+  area.classList.remove('hidden');
+  document.getElementById('memberPinError').classList.add('hidden');
+  document.getElementById('pinAreaHint').textContent = st.adaPin ? t('pin_hint_login') : t('pin_hint_register');
+  document.getElementById('inputMemberPin2').classList.toggle('hidden', !!st.adaPin);
+}
+function completeLogin(idStaf) {
+  state.profileStaffId = idStaf;
+  localStorage.setItem('kbk_profile_id', idStaf);
   state.selectedMonths.clear();
+  document.getElementById('inputMemberPin').value = '';
+  document.getElementById('inputMemberPin2').value = '';
   document.getElementById('profileModal').classList.add('hidden');
   renderAll();
+  maybeShowInstallBanner();
+}
+document.getElementById('btnSaveProfile').addEventListener('click', async () => {
+  const selectedId = document.getElementById('profileSelectStaff').value;
+  if (!selectedId) return alert(t('choose_name_alert'));
+  const st = state.data.staff.find(s => s.id === selectedId);
+  const pin = document.getElementById('inputMemberPin').value.trim();
+  const btn = document.getElementById('btnSaveProfile');
+  btn.disabled = true;
+  try {
+    if (st && st.adaPin) {
+      if (!pin) { showMemberPinError(t('pin_err_empty')); return; }
+      const res = await apiPost({ action: 'memberLogin', idStaf: selectedId, pin });
+      if (!res.ok) { showMemberPinError(res.message || 'PIN tidak tepat.'); return; }
+    } else {
+      const pin2 = document.getElementById('inputMemberPin2').value.trim();
+      if (!/^\d{4,6}$/.test(pin)) { showMemberPinError(t('pin_err_short')); return; }
+      if (pin !== pin2) { showMemberPinError(t('pin_err_mismatch')); return; }
+      const res = await apiPost({ action: 'memberSetPin', idStaf: selectedId, pin });
+      if (!res.ok) { showMemberPinError(res.message || 'Tidak berjaya.'); return; }
+      if (st) st.adaPin = true;
+    }
+    completeLogin(selectedId);
+  } catch (err) {
+    showMemberPinError('Ralat sambungan. Cuba lagi.');
+  } finally {
+    btn.disabled = false;
+  }
 });
 
-['btnAdminToggleDesktop', 'btnAdminToggleMobile'].forEach(id => {
+['btnAdminDesktop', 'btnAdminMobile'].forEach(id => {
   document.getElementById(id).addEventListener('click', () => {
     document.getElementById('pinErrorText').classList.add('hidden');
     document.getElementById('inputAdminPin').value = '';
@@ -871,11 +1183,22 @@ function renderAdminPanel() {
             ${s.status}
           </span>
         </td>
-        <td class="p-2.5 text-right">
+        <td class="p-2.5 text-center">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.adaPin ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-500'}">${s.adaPin ? t('pin_set') : t('pin_unset')}</span>
+        </td>
+        <td class="p-2.5 text-right whitespace-nowrap">
           <button class="text-[#0a2a52] hover:underline font-semibold">Edit</button>
+          ${s.adaPin ? `<button class="btn-reset-pin text-rose-600 hover:underline font-semibold ml-2">${t('reset_pin')}</button>` : ''}
         </td>
       `;
       tr.querySelector('button').addEventListener('click', () => openStaffEditModal(s));
+      const resetBtn = tr.querySelector('.btn-reset-pin');
+      if (resetBtn) resetBtn.addEventListener('click', async () => {
+        if (!confirm(t('reset_pin_confirm'))) return;
+        const res = await apiPost({ action: 'adminResetMemberPin', pin: state.adminPin, idStaf: s.id });
+        alert(res.message);
+        if (res.ok) { s.adaPin = false; renderAdminPanel(); }
+      });
       tbodyS.appendChild(tr);
     });
 
@@ -1143,8 +1466,19 @@ function renderArrears() {
       <div class="flex items-center gap-2">
         ${pending ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">${t('status_pending')}</span>` :
           (phone ? `<a href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg">${t('remind_btn')}</a>`
-                 : `<span class="text-slate-400 font-medium">${t('no_phone')}</span>`)}
+                 : `<span class="text-slate-400 font-medium">${t('no_phone')}</span>`) +
+          `<button type="button" class="btn-mark-paid bg-[#004b9b] hover:bg-[#0a2a52] text-white font-bold px-3 py-1.5 rounded-lg">${t('mark_paid_btn')}</button>`}
       </div>`;
+    const mpBtn = row.querySelector('.btn-mark-paid');
+    if (mpBtn) mpBtn.addEventListener('click', async () => {
+      const msgConfirm = t('mark_paid_confirm').replace('{nama}', x.nama).replace('{bulan}', monthNames()[refMonth - 1]).replace('{tahun}', state.year).replace('{kadar}', x.kadar);
+      if (!confirm(msgConfirm)) return;
+      mpBtn.disabled = true;
+      const json = await postAction_({ action: 'adminMarkPaid', pin: state.adminPin, idStaf: x.id, bulan: refMonth, tahun: state.year, adminName: adminName_() });
+      alert(json.message);
+      if (json.ok) { await fetchDashboardData(); renderAdminPanel(); }
+      else mpBtn.disabled = false;
+    });
     container.appendChild(row);
   });
 }
@@ -1309,4 +1643,5 @@ document.getElementById('btnDarkToggle').addEventListener('click', () => {
 
 applyDarkMode();
 applyLanguage();
+switchTab('ringkasan');
 fetchDashboardData();
