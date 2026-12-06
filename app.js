@@ -35,8 +35,8 @@ const I18N = {
     member_pin_ph: 'Masukkan PIN (4–6 digit)', member_pin2_ph: 'Sahkan PIN baharu',
     pin_hint_login: 'Masukkan PIN anda untuk log masuk.', pin_hint_register: 'Kali pertama: cipta PIN anda sendiri (4–6 digit nombor). Ingat PIN ini untuk log masuk akan datang.',
     pin_err_short: 'PIN mesti 4 hingga 6 digit nombor.', pin_err_mismatch: 'PIN dan pengesahan PIN tidak sama.', pin_err_empty: 'Sila masukkan PIN anda.',
-    cal_title: 'Kalendar 2027', cal_umum: 'Cuti Umum', cal_sekolah: 'Cuti Sekolah', cal_kedua: 'Kedua-dua', cal_jadi: 'Hari Jadi', cal_no_event: 'Tiada cuti atau hari jadi pada tarikh ini.',
-    cal_note: 'Cuti umum: jadual rasmi BKPP bagi Pahang 2027. Cuti sekolah: Kalendar Akademik KPM 2027, Kumpulan B (termasuk cuti tambahan perayaan). Tarikh hari kelepasan Islam tertakluk kepada penglihatan anak bulan.',
+    cal_title: 'Kalendar 2027', cal_umum: 'Cuti Umum', cal_sekolah: 'Cuti Sekolah', cal_kedua: 'Kedua-dua', cal_jadi: 'Hari Jadi', cal_gaji: 'Hari Gaji', cal_no_event: 'Tiada cuti atau hari jadi pada tarikh ini.',
+    cal_note: 'Cuti umum: jadual rasmi BKPP bagi Pahang 2027. Cuti sekolah: Kalendar Akademik KPM 2027, Kumpulan B (termasuk cuti tambahan perayaan). Hari gaji: jadual pembayaran emolumen SPANM Bil. 5/2026. Tarikh hari kelepasan Islam tertakluk kepada penglihatan anak bulan.',
     install_title: 'Pasang Aplikasi Kelab KPM', install_sub: 'Akses lebih pantas dari skrin utama telefon anda.', install_btn: 'Install',
     install_ios: 'Untuk iPhone: tekan butang Kongsi (Share) dalam Safari, kemudian pilih "Add to Home Screen".',
     ajk_chart_title: 'Carta Organisasi 2027–2029', pin_status: 'PIN', pin_set: 'Ada', pin_unset: 'Tiada', reset_pin: 'Reset PIN',
@@ -108,8 +108,8 @@ const I18N = {
     member_pin_ph: 'Enter PIN (4–6 digits)', member_pin2_ph: 'Confirm new PIN',
     pin_hint_login: 'Enter your PIN to log in.', pin_hint_register: 'First time: create your own PIN (4–6 digits). Remember it for future logins.',
     pin_err_short: 'PIN must be 4 to 6 digits.', pin_err_mismatch: 'PIN and confirmation do not match.', pin_err_empty: 'Please enter your PIN.',
-    cal_title: 'Calendar 2027', cal_umum: 'Public Holiday', cal_sekolah: 'School Holiday', cal_kedua: 'Both', cal_jadi: 'Birthday', cal_no_event: 'No holiday or birthday on this date.',
-    cal_note: 'Public holidays: official BKPP schedule for Pahang 2027. School holidays: KPM Academic Calendar 2027, Group B (including additional festive breaks). Islamic holiday dates are subject to moon sighting.',
+    cal_title: 'Calendar 2027', cal_umum: 'Public Holiday', cal_sekolah: 'School Holiday', cal_kedua: 'Both', cal_jadi: 'Birthday', cal_gaji: 'Payday', cal_no_event: 'No holiday or birthday on this date.',
+    cal_note: 'Public holidays: official BKPP schedule for Pahang 2027. School holidays: KPM Academic Calendar 2027, Group B (including additional festive breaks). Payday: SPANM emolument payment schedule No. 5/2026. Islamic holiday dates are subject to moon sighting.',
     install_title: 'Install the Kelab KPM App', install_sub: 'Faster access from your phone home screen.', install_btn: 'Install',
     install_ios: 'On iPhone: tap the Share button in Safari, then choose "Add to Home Screen".',
     ajk_chart_title: 'Organisation Chart 2027–2029', pin_status: 'PIN', pin_set: 'Set', pin_unset: 'None', reset_pin: 'Reset PIN',
@@ -283,6 +283,13 @@ const CUTI_SEKOLAH_2027 = [
   ['2027-10-29', '2027-10-29', 'Cuti Tambahan Deepavali'],
   ['2027-12-04', '2027-12-31', 'Cuti Akhir Persekolahan']
 ];
+/* Tarikh pembayaran emolumen bulanan 2027 (SPANM Bil. 5/2026) — Hari Gaji */
+const GAJI_2027 = {
+  '2027-01-25': 'Emolumen Januari', '2027-02-25': 'Emolumen Februari', '2027-03-25': 'Emolumen Mac',
+  '2027-04-22': 'Emolumen April', '2027-05-12': 'Emolumen Mei', '2027-06-17': 'Emolumen Jun',
+  '2027-07-21': 'Emolumen Julai', '2027-08-25': 'Emolumen Ogos', '2027-09-23': 'Emolumen September',
+  '2027-10-21': 'Emolumen Oktober', '2027-11-25': 'Emolumen November', '2027-12-20': 'Emolumen Disember'
+};
 function calSekolahFor(iso) {
   for (const [mula, tamat, nama] of CUTI_SEKOLAH_2027) {
     if (iso >= mula && iso <= tamat) return nama;
@@ -299,11 +306,13 @@ function renderCalDetail(iso) {
   if (!iso) { box.classList.add('hidden'); return; }
   const umum = CUTI_UMUM_2027[iso] || '';
   const sekolah = calSekolahFor(iso);
+  const gaji = GAJI_2027[iso] || '';
   const lahir = calBirthdaysFor(iso);
   const d = new Date(iso + 'T00:00:00');
   const tajuk = `${d.getDate()} ${monthNames()[d.getMonth()]} ${d.getFullYear()}`;
   let items = '';
-  if (umum) items += `<p class="flex gap-2"><span class="w-2.5 h-2.5 rounded bg-rose-300 mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_umum')}:</strong> ${escHtml(umum)}</span></p>`;
+  if (gaji) items += `<p class="flex gap-2"><span class="w-2.5 h-2.5 rounded bg-emerald-400 mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_gaji')}:</strong> ${escHtml(gaji)} (SPANM)</span></p>`;
+  if (umum) items += `<p class="flex gap-2 mt-1"><span class="w-2.5 h-2.5 rounded bg-rose-300 mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_umum')}:</strong> ${escHtml(umum)}</span></p>`;
   if (sekolah) items += `<p class="flex gap-2 mt-1"><span class="w-2.5 h-2.5 rounded bg-amber-300 mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_sekolah')}:</strong> ${escHtml(sekolah)}</span></p>`;
   lahir.forEach(s => {
     items += `<p class="flex gap-2 mt-1"><span class="w-2.5 h-2.5 rounded-full bg-[#004b9b] mt-0.5 flex-shrink-0"></span><span><strong>${t('cal_jadi')}:</strong> ${escHtml(s.nama)}</span></p>`;
@@ -329,14 +338,16 @@ function renderCalendar() {
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const umum = !!CUTI_UMUM_2027[iso];
     const sekolah = !!calSekolahFor(iso);
+    const gaji = !!GAJI_2027[iso];
     const lahir = calBirthdaysFor(iso).length > 0;
-    let cls = 'bg-white hover:bg-[#e8f1fa] text-slate-700 border border-slate-100';
-    if (umum && sekolah) cls = 'bg-purple-100 hover:bg-purple-200 text-purple-900 font-semibold border border-purple-200';
-    else if (umum) cls = 'bg-rose-100 hover:bg-rose-200 text-rose-900 font-semibold border border-rose-200';
-    else if (sekolah) cls = 'bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold border border-amber-200';
+    let cls = 'bg-white hover:bg-[#e8f1fa] text-slate-700 border-2 border-slate-300';
+    if (umum && sekolah) cls = 'bg-purple-100 hover:bg-purple-200 text-purple-900 font-semibold border-2 border-purple-400';
+    else if (umum) cls = 'bg-rose-100 hover:bg-rose-200 text-rose-900 font-semibold border-2 border-rose-400';
+    else if (gaji) cls = 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold border-2 border-emerald-500';
+    else if (sekolah) cls = 'bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold border-2 border-amber-400';
     if (iso === todayIso) cls += ' ring-2 ring-[#004b9b]';
     if (iso === state.calSelected) cls += ' outline outline-2 outline-[#0a2a52]';
-    cells += `<button type="button" data-cal-date="${iso}" class="relative rounded-lg py-1.5 text-xs ${cls}">${d}${lahir ? '<span class="block mx-auto mt-0.5 w-1.5 h-1.5 rounded-full bg-[#004b9b]"></span>' : ''}</button>`;
+    cells += `<button type="button" data-cal-date="${iso}" class="relative rounded-lg py-1.5 text-xs ${cls}">${d}${gaji ? '<span class="block text-[8px] font-bold text-emerald-600 leading-tight">RM</span>' : ''}${lahir ? '<span class="block mx-auto mt-0.5 w-1.5 h-1.5 rounded-full bg-[#004b9b]"></span>' : ''}</button>`;
   }
   grid.innerHTML = cells;
   grid.querySelectorAll('[data-cal-date]').forEach(b => b.addEventListener('click', () => {
@@ -1397,7 +1408,7 @@ function renderBirthday() {
 /* #17 AJK (paparan awam) */
 function renderAjkPublic() {
   const list = document.getElementById('ajkList');
-  const items = (state.data && state.data.ajk) || [];
+  const items = [...((state.data && state.data.ajk) || [])].sort((a, b) => (Number(a.turutan) || 99) - (Number(b.turutan) || 99));
   if (!items.length) { list.innerHTML = `<p class="text-slate-400">${t('ajk_empty')}</p>`; return; }
   list.innerHTML = items.map(a => `
     <div class="flex items-center justify-between gap-2">

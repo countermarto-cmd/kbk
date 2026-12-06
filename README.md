@@ -68,3 +68,9 @@ Pakej ini mengandungi kod penuh untuk sistem bayaran bulanan dan aliran tunai ke
 ## Kemas Kini v4.2 (6 Disember 2026)
 - Nama panggilan "Selamat Datang": 16 pembetulan khas oleh Noah dimasukkan sebagai PANGGILAN_OVERRIDE dalam app.js (ikut ID staf) — Matron Akma, Dr Nora, Dr Nazihah, Dr Noraisyah, Dr Syarifah, Dr Zawin, Dr Flora, Dr Meerashyn, Dr Yue Yong, Sister Suhanida, Zailatul, Farah, Liss, Husna, Hisyam, Airul.
 - Ejaan nama STF014 dalam seed setupDatabase dibetulkan: "Dr Numazihah" → "Dr Nur Nazihah binti Mohd Shukor" (rekod sedia ada dalam Sheet perlu dibetulkan melalui Admin > Senarai Ahli > Edit).
+
+## Kemas Kini v4.3 (6 Disember 2026)
+- Susunan AJK dibetulkan ikut carta: 1 Penaung, 2 Pengerusi, 3 Naib Pengerusi, 4 Bendahari, 5 Setiausaha Agung, 6 AJK Makanan, 7 Ketua Biro Sukan & Aktiviti Luar, 8 AJK Biro Hadiah, 9 AJK Persiapan Tempat. setupDatabase() kini menyelaraskan Turutan rekod sedia ada; senarai AJK dalam app juga disusun ikut Turutan.
+- Ejaan "Dr Noraisyah binti Kamarulzaman" (sebelum ini "Noraisyiah") dibetulkan dalam seed dan pada rekod sedia ada (staf STF015 & AJK Naib Pengerusi) apabila setupDatabase() dijalankan semula.
+- Kalendar: Hari Gaji 2027 (jadual emolumen SPANM Bil. 5/2026) ditanda hijau dengan label "RM" dan disenaraikan dalam perincian tarikh; keutamaan warna Hari Gaji mengatasi Cuti Sekolah apabila bertembung (cth. 20 Dis).
+- Sel kalendar kini berborder lebih jelas (border-2) dengan warna mengikut jenis cuti.
