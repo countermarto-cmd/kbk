@@ -93,3 +93,8 @@ Pakej ini mengandungi kod penuh untuk sistem bayaran bulanan dan aliran tunai ke
 - Tab bawah (mudah alih): tab dipilih kini berbentuk pil biru penuh berborder dengan tulisan putih; bar bawah ikut tema gelap dalam dark mode.
 - PWA boleh dipasang semula: manifest.json kini merujuk ikon sebenar icon-192.png, icon-512.png dan icon-maskable-512.png (sebelum ini hanya logo.png 680x676 — punca Chrome kata "cannot be installed" dan tunjuk ikon generik). Pautan favicon & apple-touch-icon ditambah.
 - Tiada perubahan Code.gs dalam v4.6 (sama seperti v4.3).
+
+## Kemas Kini v4.7 (6 Disember 2026)
+- Nama app dipasang ditukar kepada "KBK" (manifest name & short_name).
+- Ikon baharu (logo putih berborder biru/emas, semua teks di dalam: KELAB BUDAYA KORPORAT, KP BANDAR MENTAKAB, PKPD TEMERLOH BERA) sebagai icon.svg + icon-maskable.svg — diluluskan Noah sebelum push. Fail PNG ikon dikekalkan sebagai sandaran dalam manifest.
+- Tiada perubahan Code.gs dalam v4.7 (sama seperti v4.3).
