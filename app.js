@@ -670,11 +670,11 @@ function renderMonthsAndPayment() {
     if (rec && rec.status === 'Disahkan') {
       statusType = 'paid';
       badgeText = t('status_paid');
-      cardClass = 'border-emerald-300 bg-emerald-50 text-emerald-900 cursor-not-allowed';
+      cardClass = 'month-paid border-emerald-300 bg-emerald-50 text-emerald-900 cursor-not-allowed';
     } else if (rec && rec.status === 'Menunggu Semakan') {
       statusType = 'pending';
       badgeText = t('status_pending');
-      cardClass = 'border-amber-300 bg-amber-50 text-amber-900 cursor-not-allowed';
+      cardClass = 'month-pending border-amber-300 bg-amber-50 text-amber-900 cursor-not-allowed';
       pendingRecords.push(rec);
     } else if (isExempt || target.status === 'Tidak Aktif') {
       statusType = 'exempt';
@@ -683,7 +683,7 @@ function renderMonthsAndPayment() {
     } else if (m <= refMonth) {
       statusType = 'overdue';
       badgeText = t('status_overdue');
-      cardClass = 'border-rose-300 bg-rose-50/70 text-rose-900 hover:border-rose-500 cursor-pointer';
+      cardClass = 'month-overdue border-rose-300 bg-rose-50/70 text-rose-900 hover:border-rose-500 cursor-pointer';
     }
 
     const isSelected = state.selectedMonths.has(m);
