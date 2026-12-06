@@ -14,7 +14,7 @@ const I18N = {
   ms: {
     network_banner: 'Tiada sambungan internet atau pelayan perlahan. Semak sambungan sebelum menghantar rekod.',
     ministry: 'Kementerian Kesihatan Malaysia', clinic_line: 'Klinik Pergigian Bandar Mentakab, Pahang',
-    clinic_name: 'Klinik Pergigian Bandar Mentakab', brand_title: 'Kelab Budaya Korporat',
+    clinic_name: 'Klinik Pergigian Bandar Mentakab', brand_title: 'Kelab Budaya Korporat Klinik Pergigian Bandar Mentakab dan PKPD Temerloh Bera',
     nav_dashboard: 'Dashboard Utama', nav_payment: 'Akaun & Bayaran Saya', nav_performance: 'Prestasi Mengikut Jawatan',
     nav_admin: 'Log Masuk Bendahari / Admin', year_record: 'Tahun Rekod:', treasurer: 'Bendahari',
     sys_title: 'Sistem Yuran & Aliran Tunai Kelab', sys_sub: 'Paparan ringkasan telus untuk semua ahli & pengesahan bayaran bulanan',
@@ -97,7 +97,7 @@ const I18N = {
   en: {
     network_banner: 'No internet connection or the server is slow. Check your connection before submitting records.',
     ministry: 'Ministry of Health Malaysia', clinic_line: 'Bandar Mentakab Dental Clinic, Pahang',
-    clinic_name: 'Bandar Mentakab Dental Clinic', brand_title: 'Corporate Culture Club',
+    clinic_name: 'Bandar Mentakab Dental Clinic', brand_title: 'Corporate Culture Club, Klinik Pergigian Bandar Mentakab & PKPD Temerloh Bera',
     nav_dashboard: 'Main Dashboard', nav_payment: 'My Account & Payments', nav_performance: 'Performance by Position',
     nav_admin: 'Treasurer / Admin Login', year_record: 'Record Year:', treasurer: 'Treasurer',
     sys_title: 'Club Fees & Cash Flow System', sys_sub: 'Transparent summary for all members & monthly payment confirmation',
@@ -685,8 +685,8 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   const bm = document.getElementById('btnLangMs'), en = document.getElementById('btnLangEn');
   if (bm && en) {
-    bm.className = 'px-3 py-1.5 ' + (state.lang === 'ms' ? 'bg-[#004b9b] text-white' : 'bg-white text-[#004b9b]');
-    en.className = 'px-3 py-1.5 ' + (state.lang === 'en' ? 'bg-[#004b9b] text-white' : 'bg-white text-[#004b9b]');
+    bm.className = 'px-3 py-1.5 ' + (state.lang === 'ms' ? 'bg-white text-[#0a2a52]' : 'bg-transparent text-white');
+    en.className = 'px-3 py-1.5 ' + (state.lang === 'en' ? 'bg-white text-[#0a2a52]' : 'bg-transparent text-white');
   }
   if (state.data) { populateStaffDropdowns(); renderAll(); }
 }
